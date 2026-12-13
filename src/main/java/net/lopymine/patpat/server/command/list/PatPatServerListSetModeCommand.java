@@ -32,7 +32,11 @@ public class PatPatServerListSetModeCommand {
 		return literal("set")
 				.requires(permission("list.set"))
 				.then(argument("mode", StringArgumentType.word())
+						//? if >=26.4 {
+						/*.suggests(net.minecraft.commands.suggestions.SuggestLiteralString.suggestLiteral("WHITELIST", "BLACKLIST", "DISABLED"))
+						*///?} else {
 						.suggests(((context, builder) -> SharedSuggestionProvider.suggest(List.of("WHITELIST", "BLACKLIST", "DISABLED"), builder)))
+						//?}
 						.executes(PatPatServerListSetModeCommand::setListMode));
 	}
 

@@ -15,6 +15,14 @@ public class ClientNetworkUtils {
 		throw new IllegalStateException("Utility class");
 	}
 
+	public static List<String> getOnlinePlayerNames() {
+		ClientPacketListener networkHandler = Minecraft.getInstance().getConnection();
+		if (networkHandler == null) {
+			return Collections.emptyList();
+		}
+		return networkHandler.getOnlinePlayers().stream().map(playerInfo -> GameProfileExtension.getName(playerInfo.getProfile())).toList();
+	}
+
 	public static List<String> getOnlinePlayersFromUuids() {
 		ClientPacketListener networkHandler = Minecraft.getInstance().getConnection();
 		if (networkHandler == null) {

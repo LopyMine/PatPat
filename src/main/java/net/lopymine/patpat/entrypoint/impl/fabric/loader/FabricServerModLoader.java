@@ -5,7 +5,13 @@ import com.mojang.brigadier.CommandDispatcher;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+//? if >=26.4 {
+/*import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.permissions.PermissionLevel;
+*///?} else {
 import me.lucko.fabric.api.permissions.v0.Permissions;
+//?}
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.*;
 import net.fabricmc.fabric.api.client.networking.v1.*;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -96,7 +102,12 @@ public class FabricServerModLoader implements IServerModLoader {
 		if (player == null) {
 			return false;
 		}
+		//? if >=26.4 {
+		/*Identifier key = toPermissionKey(permission);
+		return key != null && player.checkPermission(key, PermissionLevel.GAMEMASTERS);
+		*///?} else {
 		return Permissions.check(player, permission, 2);
+		//?}
 	}
 
 	@Override
@@ -105,8 +116,23 @@ public class FabricServerModLoader implements IServerModLoader {
 			MinecraftServer server,
 			String permission
 	) {
+		//? if >=26.4 {
+		/*Identifier key = toPermissionKey(permission);
+		if (key == null) {
+			return CompletableFuture.completedFuture(false);
+		}
+		return PermissionContext.offlinePlayer(profile, server).thenApply(context -> context.checkPermission(key, PermissionLevel.GAMEMASTERS));
+		*///?} else {
 		return Permissions.check(profile, permission, 2, server);
+		//?}
 	}
+
+	//? if >=26.4 {
+	/*// Fabric Permission API uses identifiers: "patpat.command.list" -> "patpat:command.list"
+	private static Identifier toPermissionKey(String permission) {
+		return Identifier.tryParse(permission.contains(":") ? permission : permission.replaceFirst("\\.", ":"));
+	}
+	*///?}
 
 	@Override
 	public void registerPermission(String permission) {

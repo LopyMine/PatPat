@@ -30,7 +30,7 @@ public class PatPatClientListChangeCommand {
 	public static LiteralArgumentBuilder<FabricClientCommandSource> getAdd() {
 		return literal("add")
 				.then(argument(PLAYER_ARGUMENT_NAME, PlayerInfoArgumentType.player())
-						.suggests(((context, builder) -> SharedSuggestionProvider.suggest(context.getSource().getOnlinePlayerNames(), builder)))
+						.suggests(((context, builder) -> SharedSuggestionProvider.suggest(ClientNetworkUtils.getOnlinePlayerNames(), builder)))
 						.executes(context -> onListChange(context, true)));
 	}
 

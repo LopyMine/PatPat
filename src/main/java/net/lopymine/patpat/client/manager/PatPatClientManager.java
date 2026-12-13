@@ -16,7 +16,6 @@ import net.lopymine.patpat.logger.PatLogger;
 import net.lopymine.patpat.utils.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.*;
@@ -86,7 +85,7 @@ public class PatPatClientManager {
 		animationProgress = (float) (1 - Math.pow(1 - animationProgress, 2));
 		int totalFrames = animationConfig.getFrameConfig().totalFrames();
 
-		int frame = Mth.clamp((int) Math.floor(totalFrames * animationProgress), 0, totalFrames - 1);
+		int frame = Math.clamp((int) Math.floor(totalFrames * animationProgress), 0, totalFrames - 1);
 		patEntity.setCurrentFrame(frame);
 
 		float range = PatPatClientConfig.getInstance().getVisualConfig().getPatWeight() / patEntity.getEntity().getBbHeight();

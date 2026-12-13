@@ -49,6 +49,16 @@ public class PatPatServerCommandManager {
 	public static Predicate<CommandSourceStack> permission(String permission) {
 		String id = "%s.command.%s".formatted(PatPat.MOD_ID, permission);
 		ServerMultiLoader.getInstance().registerPermission("command." + permission);
+		// 26.4+ only accepts serializable predicates in Command#requires
+		//? if fabric && >=26.4 {
+		/*return net.fabricmc.fabric.api.permission.v1.PermissionPredicates.require(
+				net.minecraft.resources.Identifier.fromNamespaceAndPath(PatPat.MOD_ID, "command." + permission),
+				net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS
+		);
+		*///?} elif >=26.4 {
+		/*return Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
+		*///?} else {
 		return (context) -> context.hasPatPatPermission(id);
+		//?}
 	}
 }

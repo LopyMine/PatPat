@@ -42,7 +42,11 @@ public class PatPatServerRateLimitInfoCommand {
 				.requires(permission("ratelimit.info"))
 				.executes(PatPatServerRateLimitInfoCommand::info)
 				.then(argument(PROFILE_KEY, GameProfileArgument.gameProfile())
+						//? if >=26.4 {
+						/*.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, suggestionContext, builder) -> SharedSuggestionProvider.suggest(server.getPlayerNames(), builder)))
+						*///?} else {
 						.suggests((context, builder) -> SharedSuggestionProvider.suggest(context.getSource().getOnlinePlayerNames(), builder))
+						//?}
 						.executes(PatPatServerRateLimitInfoCommand::infoWithUser)
 				);
 	}
@@ -81,7 +85,11 @@ public class PatPatServerRateLimitInfoCommand {
 
 		PatPatServerRateLimitConfig config = PatPatServerConfig.getInstance().getRateLimitConfig();
 		net.minecraft.server.players.NameAndId profile = profiles.iterator().next();
+		//? if >=26.4 {
+		/*if (!java.util.List.of(context.getSource().getServer().getPlayerNames()).contains(profile.getName())) {
+		*///?} else {
 		if (!context.getSource().getOnlinePlayerNames().contains(profile.getName())) {
+		//?}
 			Component text = CommandText.goldenArgs("error.player_not_exist", profile.getName()).finish();
 			context.sendMsg(text);
 			return 0;

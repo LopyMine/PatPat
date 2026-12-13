@@ -35,7 +35,11 @@ public class PatPatServerListChangeCommand {
 		return literal("remove")
 				.requires(permission("list.remove"))
 				.then(argument(PROFILE_KEY, GameProfileArgument.gameProfile())
+						//? if >=26.4 {
+						/*.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, suggestionContext, builder) -> SharedSuggestionProvider.suggest(server.getPlayerNames(), builder)))
+						*///?} else {
 						.suggests((context, builder) -> SharedSuggestionProvider.suggest(context.getSource().getOnlinePlayerNames(), builder))
+						//?}
 						.executes(PatPatServerListChangeCommand::remove));
 	}
 
@@ -43,7 +47,11 @@ public class PatPatServerListChangeCommand {
 		return literal("add")
 				.requires(permission("list.add"))
 				.then(argument(PROFILE_KEY, GameProfileArgument.gameProfile())
+						//? if >=26.4 {
+						/*.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, suggestionContext, builder) -> SharedSuggestionProvider.suggest(server.getPlayerNames(), builder)))
+						*///?} else {
 						.suggests(((context, builder) -> SharedSuggestionProvider.suggest(context.getSource().getOnlinePlayerNames(), builder)))
+						//?}
 						.executes(PatPatServerListChangeCommand::add));
 	}
 

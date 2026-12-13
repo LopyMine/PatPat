@@ -101,6 +101,14 @@ stonecutter {
 	replacements.string(current.parsed >= "1.12.2") {
 		replace("sound.location()", "sound.location()")
 	}
+
+	replacements.string(current.parsed >= "26.4") {
+		replace("net.minecraft.commands.SharedSuggestionProvider", "net.minecraft.commands.suggestions.SuggestionContext")
+		replace("SharedSuggestionProvider", "SuggestionContext")
+		// Server command arguments must be vanilla serializable argument types
+		replace("StringArgumentType.word()", "net.minecraft.commands.arguments.StringArgument.word()")
+		replace("IntegerArgumentType.integer(", "net.minecraft.commands.arguments.IntegerArgument.integer(")
+	}
 }
 
 stonecutter.filters.exclude("**/*.accesswidener")

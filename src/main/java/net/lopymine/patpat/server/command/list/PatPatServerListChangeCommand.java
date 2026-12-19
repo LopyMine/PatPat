@@ -1,7 +1,6 @@
 package net.lopymine.patpat.server.command.list;
 
 import lombok.experimental.ExtensionMethod;
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -12,7 +11,6 @@ import net.lopymine.patpat.extension.*;
 import net.lopymine.patpat.server.config.list.PatPatServerPlayerListConfig;
 
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import java.util.*;
 
@@ -35,7 +33,6 @@ public class PatPatServerListChangeCommand {
 		return literal("remove")
 				.requires(permission("list.remove"))
 				.then(argument(PROFILE_KEY, GameProfileArgument.gameProfile())
-						.suggests((context, builder) -> SharedSuggestionProvider.suggest(context.getSource().getOnlinePlayerNames(), builder))
 						.executes(PatPatServerListChangeCommand::remove));
 	}
 
@@ -43,7 +40,6 @@ public class PatPatServerListChangeCommand {
 		return literal("add")
 				.requires(permission("list.add"))
 				.then(argument(PROFILE_KEY, GameProfileArgument.gameProfile())
-						.suggests(((context, builder) -> SharedSuggestionProvider.suggest(context.getSource().getOnlinePlayerNames(), builder)))
 						.executes(PatPatServerListChangeCommand::add));
 	}
 
@@ -63,7 +59,7 @@ public class PatPatServerListChangeCommand {
 		for (NameAndId nameAndId : profile) {
 			String name = nameAndId.name();
 			UUID uuid = nameAndId.id();
-			PatPatCommonListChangeCommand.changeList(add, map, uuid, name, (component) -> context.sendMsg(component));
+			PatPatCommonListChangeCommand.changeList(add, map, uuid, name, component -> context.sendMsg(component));
 		}
 
 		config.save();

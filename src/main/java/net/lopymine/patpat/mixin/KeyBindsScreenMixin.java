@@ -36,7 +36,7 @@ public class KeyBindsScreenMixin implements ScreenWithPatPatKeybinding {
 		if (this.selectedKey instanceof PatPatKeybinding keybinding && keybinding.isBinding()) {
 			keybinding.sendBindingKeys();
 			this.selectedKey = null;
-			this.keyBindsList.refreshEntries();
+			this.keyBindsList.resetMappingAndUpdateButtons();
 		}
 	}
 }

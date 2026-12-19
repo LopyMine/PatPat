@@ -16,7 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import net.lopymine.patpat.client.config.*;
 import net.lopymine.patpat.client.config.migrate.*;
-import net.lopymine.patpat.client.config.resourcepack.ListMode;
+import net.lopymine.patpat.entity.ListMode;
 import net.lopymine.patpat.client.config.sub.*;
 import net.lopymine.patpat.common.config.vector.Vec3f;
 import net.lopymine.patpat.util.PathUtils;

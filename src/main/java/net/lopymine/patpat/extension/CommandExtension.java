@@ -1,15 +1,13 @@
 package net.lopymine.patpat.extension;
 
-//import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.lopymine.patpat.entrypoint.ServerMultiLoader;
 import net.lopymine.patpat.server.command.PatPatServerCommandManager;
-import net.lopymine.patpat.utils.*;
+import net.lopymine.patpat.utils.TextUtils;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 
 import com.mojang.brigadier.context.CommandContext;
-import net.minecraft.server.level.ServerPlayer;
 
 public class CommandExtension {
 
@@ -30,7 +28,7 @@ public class CommandExtension {
 	}
 
 	public static void sendMsg(CommandContext<CommandSourceStack> source, Component text, boolean broadcastToOps) {
-		source.getSource().sendSuccess(() ->  PatPatServerCommandManager.PATPAT_ID.copy().append(text), broadcastToOps);
+		source.getSource().sendSuccess(() -> PatPatServerCommandManager.PATPAT_ID.copy().append(text), broadcastToOps);
 	}
 
 	public static boolean hasPatPatPermission(CommandSourceStack context, String permission) {

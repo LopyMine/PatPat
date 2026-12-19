@@ -9,7 +9,7 @@ import lombok.experimental.ExtensionMethod;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.lopymine.patpat.client.command.argument.ListModeArgumentType;
 import net.lopymine.patpat.client.config.PatPatClientConfig;
-import net.lopymine.patpat.client.config.resourcepack.ListMode;
+import net.lopymine.patpat.entity.ListMode;
 import net.lopymine.patpat.client.config.sub.PatPatClientMultiplayerConfig;
 import net.lopymine.patpat.extension.ClientCommandExtension;
 import net.lopymine.patpat.utils.CommandText;

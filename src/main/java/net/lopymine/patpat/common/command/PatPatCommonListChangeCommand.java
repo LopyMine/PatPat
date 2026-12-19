@@ -4,7 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.*;
 import net.minecraft.world.entity.*;
 
-import net.lopymine.patpat.client.config.resourcepack.ListMode;
+import net.lopymine.patpat.entity.ListMode;
 import net.lopymine.patpat.utils.*;
 
 import java.util.*;

@@ -101,6 +101,16 @@ stonecutter {
 	replacements.string(current.parsed >= "1.12.2") {
 		replace("sound.location()", "sound.location()")
 	}
+
+	replacements.string(current.parsed >= "26.4") {
+		replace("commands.SharedSuggestionProvider", "commands.suggestions.SuggestionContext")
+		replace("SharedSuggestionProvider", "SuggestionContext")
+
+		replace("com.mojang.brigadier.arguments.StringArgumentType", "net.minecraft.commands.arguments.StringArgument")
+		replace("StringArgumentType", "StringArgument")
+		replace("com.mojang.brigadier.arguments.IntegerArgumentType", "net.minecraft.commands.arguments.IntegerArgument")
+		replace("IntegerArgumentType", "IntegerArgument")
+	}
 }
 
 stonecutter.filters.exclude("**/*.accesswidener")

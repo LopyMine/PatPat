@@ -9,9 +9,9 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import net.lopymine.patpat.client.command.PatPatClientCommandManager;
-import net.lopymine.patpat.client.config.resourcepack.ListMode;
+import net.lopymine.patpat.entity.ListMode;
 import net.lopymine.patpat.utils.CommandText;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class ListModeArgumentType implements ArgumentType<ListMode> {
 
@@ -42,7 +42,7 @@ public class ListModeArgumentType implements ArgumentType<ListMode> {
 
 	@Override
 	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-		return SharedSuggestionProvider.suggest(Arrays.stream(ListMode.values()).flatMap(listMode -> Stream.of(listMode.name())).toList(), builder);
+		return SuggestionContext.suggest(ListMode.VALUES, builder);
 	}
 
 	@Override

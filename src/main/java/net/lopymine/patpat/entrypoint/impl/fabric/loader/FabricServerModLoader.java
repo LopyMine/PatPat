@@ -2,26 +2,42 @@ package net.lopymine.patpat.entrypoint.impl.fabric.loader;
 
 //? if fabric {
 import com.mojang.brigadier.CommandDispatcher;
-import java.util.UUID;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
-import me.lucko.fabric.api.permissions.v0.Permissions;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.*;
-import net.fabricmc.fabric.api.client.networking.v1.*;
+import java.util.function.Predicate;
+
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.*;
 import net.lopymine.patpat.entrypoint.loader.server.IServerModLoader;
 import net.lopymine.patpat.packet.*;
-import net.lopymine.patpat.utils.*;
+import net.lopymine.patpat.server.command.PatPatServerCommandManager;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.NameAndId;
 
+//? if >=26.4 {
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.Nullable;
 
+//?} else {
+/*import me.lucko.fabric.api.permissions.v0.Permissions;
+*///?}
+
+@SuppressWarnings("UnstableApiUsage")
 public class FabricServerModLoader implements IServerModLoader {
+
+	//? if >=26.4 {
+	private static final Map<String, Identifier> PERMISSIONS = new HashMap<>();
+	//?}
 
 	@Override
 	public void registerServerCommands(Consumer<CommandDispatcher<CommandSourceStack>> consumer) {
@@ -96,22 +112,80 @@ public class FabricServerModLoader implements IServerModLoader {
 		if (player == null) {
 			return false;
 		}
-		return Permissions.check(player, permission, 2);
+		//? if >=26.4 {
+		Identifier identifier = getPermission(permission);
+		if(identifier == null) {
+			PatPatServerCommandManager.LOGGER.error("Permission \"{}\" cannot be converted to an Identifier", permission);
+			return false;
+		}
+		return player.checkPermission(identifier, PermissionLevel.GAMEMASTERS);
+		//?} else {
+		/*return Permissions.check(player, permission, PermissionLevel.GAMEMASTERS);
+		 *///?}
 	}
+
+
+	@Override
+	public Predicate<CommandSourceStack> hasPermission(String permission) {
+		//? if >=26.4 {
+		return PermissionPredicates.require(
+				getPermission(permission),
+				PermissionLevel.GAMEMASTERS
+		);
+		//?} else {
+		/*return Permissions.require(permission, PermissionLevel.GAMEMASTERS);
+		*///?}
+	}
+
 
 	@Override
 	public CompletableFuture<Boolean> hasOfflinePermission(
-			 NameAndId  profile,
+			NameAndId  profile,
 			MinecraftServer server,
 			String permission
 	) {
-		return Permissions.check(profile, permission, 2, server);
+		//? if >=26.4 {
+		Identifier identifier = getPermission(permission);
+		if(identifier == null) {
+			return CompletableFuture.completedFuture(false);
+		}
+		return PermissionContext
+				.offlinePlayer(profile, server)
+				.thenApplyAsync(
+						context -> context.checkPermission(identifier, PermissionLevel.GAMEMASTERS)
+				);
+		//?} else {
+		/*return Permissions.check(profile, permission, PermissionLevel.GAMEMASTERS, server);
+		 *///?}
+
 	}
 
 	@Override
 	public void registerPermission(String permission) {
 		// NO-OP
 	}
+
+	//? if >=26.4 {
+	@Nullable
+	public Identifier getPermission(String permission) {
+		if (permission == null || permission.isBlank()) {
+			PatPatServerCommandManager.LOGGER.error("Permission is null or blank");
+			return null;
+		}
+		permission = permission.toLowerCase(Locale.ROOT);
+		Identifier result = PERMISSIONS.computeIfAbsent(permission, k -> {
+			String[] perm = k.split("\\.", 2);
+			if (perm.length == 1) {
+				return Identifier.tryBuild("patpat", perm[0]);
+			}
+			return Identifier.tryBuild(perm[0], perm[1]);
+		});
+		if (result == null) {
+			PatPatServerCommandManager.LOGGER.error("Permission \"{}\" cannot be converted to an Identifier", permission);
+		}
+		return result;
+	}
+	//?}
 
 }
 

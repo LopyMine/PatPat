@@ -1,6 +1,5 @@
 package net.lopymine.patpat.server.command.ratelimit;
 
-import com.mojang.authlib.GameProfile;
 import lombok.experimental.ExtensionMethod;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -16,13 +15,13 @@ import net.lopymine.patpat.utils.*;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.*;
 import net.minecraft.network.chat.HoverEvent.Action;
 
 import java.util.Collection;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.server.level.ServerPlayer;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.lopymine.patpat.server.command.PatPatServerCommandManager.permission;
@@ -42,7 +41,6 @@ public class PatPatServerRateLimitInfoCommand {
 				.requires(permission("ratelimit.info"))
 				.executes(PatPatServerRateLimitInfoCommand::info)
 				.then(argument(PROFILE_KEY, GameProfileArgument.gameProfile())
-						.suggests((context, builder) -> SharedSuggestionProvider.suggest(context.getSource().getOnlinePlayerNames(), builder))
 						.executes(PatPatServerRateLimitInfoCommand::infoWithUser)
 				);
 	}
@@ -73,29 +71,28 @@ public class PatPatServerRateLimitInfoCommand {
 	}
 
 	public static int infoWithUser(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-		Collection<net.minecraft.server.players.NameAndId> profiles = GameProfileArgument.getGameProfiles(context, PROFILE_KEY);
+		Collection<NameAndId> profiles = GameProfileArgument.getGameProfiles(context, PROFILE_KEY);
 		if (profiles.size() != 1) {
 			Component text = CommandText.text("error.only_one_player").finish();
 			context.sendMsg(text);
+			return 0;
 		}
 
 		PatPatServerRateLimitConfig config = PatPatServerConfig.getInstance().getRateLimitConfig();
-		net.minecraft.server.players.NameAndId profile = profiles.iterator().next();
-		if (!context.getSource().getOnlinePlayerNames().contains(profile.getName())) {
+		NameAndId profile = profiles.iterator().next();
+		ServerPlayer player = context.getSource().getServer().getPlayerList().getPlayer(profile.getName());
+		if (player == null) {
 			Component text = CommandText.goldenArgs("error.player_not_exist", profile.getName()).finish();
 			context.sendMsg(text);
 			return 0;
 		}
 
 		int availablePats = PatPatServerRateLimitManager.getAvailablePats(profile.getUUID());
-		profile.hasPermission(context.getSource().getServer(), config.getPermissionBypass()).thenAcceptAsync(result -> {
-			Object arg = result ?
-					CommandText.text("ratelimit.info.tokens.bypass").finish().withStyle(ChatFormatting.GOLD)
-					:
-					availablePats;
-
-			sendInfo(context, profile, arg);
-		});
+		if(player.hasPermission(config.getPermissionBypass())) {
+			sendInfo(context, profile, CommandText.text("ratelimit.info.tokens.bypass").finish().withStyle(ChatFormatting.GOLD));
+		} else {
+			sendInfo(context, profile, availablePats);
+		}
 		return Command.SINGLE_SUCCESS;
 	}
 

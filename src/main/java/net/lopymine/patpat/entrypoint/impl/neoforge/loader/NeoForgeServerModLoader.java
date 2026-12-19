@@ -6,12 +6,14 @@ package net.lopymine.patpat.entrypoint.impl.neoforge.loader;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import lombok.Getter;
 import net.lopymine.patpat.PatPat;
 import net.lopymine.patpat.entrypoint.impl.neoforge.NeoForgeCommonEntrypoint;
 import net.lopymine.patpat.entrypoint.loader.client.IClientModLoader.ClientPacketRegister.PatPatClientPacketHandler;
 import net.lopymine.patpat.entrypoint.loader.server.IServerModLoader;
 import net.lopymine.patpat.packet.*;
+import net.lopymine.patpat.server.command.PatPatServerCommandManager;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -30,18 +32,21 @@ import net.neoforged.neoforge.server.permission.nodes.*;
 import net.neoforged.neoforge.server.permission.nodes.PermissionTypes;
 import net.neoforged.neoforge.server.permission.events.PermissionGatherEvent.Nodes;
 
+//? if >=26.4 {
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.Commands;
+//?}
+
 //? if >=1.21.10 {
-/^import net.minecraft.server.permissions.*;
+import net.minecraft.server.permissions.*;
 import net.minecraft.server.permissions.Permission.HasCommandLevel;
-^///?}
+//?}
 
 //? if >=1.21.9 {
-/^import net.minecraft.server.players.NameAndId;
-^///?} else {
-
-import com.mojang.authlib.GameProfile;
-
-//?}
+import net.minecraft.server.players.NameAndId;
+//?} else {
+/^import com.mojang.authlib.GameProfile;
+^///?}
 
 @Getter
 public class NeoForgeServerModLoader implements IServerModLoader {
@@ -74,8 +79,8 @@ public class NeoForgeServerModLoader implements IServerModLoader {
 	}
 
 	//? if <=1.21.4 {
-	@SuppressWarnings("unchecked")
-	//?}
+	/^@SuppressWarnings("unchecked")
+	 ^///?}
 	@Override
 	public void registerServerPackets(Consumer<ServerPacketRegister> consumer) {
 		NeoForgeCommonEntrypoint.getEventBus().addListener(RegisterPayloadHandlersEvent.class, (e) -> {
@@ -93,7 +98,7 @@ public class NeoForgeServerModLoader implements IServerModLoader {
 					};
 
 					//? if <=1.21.4 {
-					IPayloadHandler<P> clientPayloadHandler = (packet, context) -> {
+					/^IPayloadHandler<P> clientPayloadHandler = (packet, context) -> {
 						PatPatClientPacketHandler<P> clientHandler = (PatPatClientPacketHandler<P>) NeoForgeServerModLoader.this.clientHandlers.get(packet.getPatPatType().getId());
 						if (clientHandler == null) {
 							return;
@@ -101,14 +106,14 @@ public class NeoForgeServerModLoader implements IServerModLoader {
 
 						clientHandler.handle(packet);
 					};
-					//?}
+					^///?}
 
 					switch (registrationSide) {
 						case C2S -> registrar.playToServer(type.getPacketId(), type.getCodec(), payloadHandler);
 						case S2C -> registrar.playToClient(type.getPacketId(), type.getCodec()
 								//? if <=1.21.4 {
-								, clientPayloadHandler
-								//?}
+								/^, clientPayloadHandler
+								 ^///?}
 						);
 						case BOTH -> {
 							registrar.playToServer(type.getPacketId(), type.getCodec(), payloadHandler);
@@ -134,36 +139,49 @@ public class NeoForgeServerModLoader implements IServerModLoader {
 	}
 
 	@Override
-	public void registerPermission(String name) {
-		String permission = name.startsWith(PatPat.MOD_ID) ? name.replaceFirst(PatPat.MOD_ID + "\\.", "") : name;
-		if (permission.isEmpty()) {
+	public void registerPermission(String permission) {
+		if (permission == null || permission.isBlank()) {
+			PatPatServerCommandManager.LOGGER.error("Permission is null or blank");
+			return;
+		}
+		permission = permission.toLowerCase(Locale.ROOT);
+		if (this.permissionNodes.get(permission) != null) {
 			return;
 		}
 
-		String permissionId = "%s.%s".formatted(PatPat.MOD_ID, permission);
-		if (this.permissionNodes.get(permissionId) != null) {
-			return;
+		String[] perm = permission.split("\\.", 2);
+		String modID, nodeName;
+		if (perm.length == 1) {
+			permission = PatPat.MOD_ID + "." + permission;
+			modID = PatPat.MOD_ID;
+			nodeName = perm[0];
+		} else {
+			modID = perm[0];
+			nodeName = perm[1];
 		}
 
 		PermissionNode<Boolean> node = new PermissionNode<>(
-				PatPat.MOD_ID,
-				permission,
+				modID,
+				nodeName,
 				PermissionTypes.BOOLEAN,
 				(serverPlayer, uuid, something) -> serverPlayer != null &&
 						//? if >=1.21.10 {
-						/^serverPlayer.permissions().hasPermission(new HasCommandLevel(PermissionLevel.GAMEMASTERS))
-						^///?} else {
-						serverPlayer.hasPermissions(2)
-						//?}
+						serverPlayer.permissions().hasPermission(new HasCommandLevel(PermissionLevel.GAMEMASTERS))
+				//?} else {
+				/^serverPlayer.hasPermissions(PermissionLevel.GAMEMASTERS)
+				 ^///?}
 		);
 
-		this.permissionNodes.put(permissionId, node);
+		this.permissionNodes.put(permission, node);
 		this.registrationNodes.add(node);
 	}
 
 	@Override
 	public boolean hasPermission(ServerPlayer player, String permission) {
-		PermissionNode<Boolean> node = this.permissionNodes.get(permission);
+		if (player == null) {
+			return false;
+		}
+		PermissionNode<Boolean> node = this.permissionNodes.get(permission.toLowerCase(Locale.ROOT));
 		if (node == null) {
 			return false;
 		}
@@ -171,18 +189,32 @@ public class NeoForgeServerModLoader implements IServerModLoader {
 	}
 
 	@Override
+	public Predicate<CommandSourceStack> hasPermission(String permission) {
+		//? if >=26.4 {
+		return Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS);
+		//?} else {
+        /^return context -> {
+            ServerPlayer player = context.getPlayer();
+            return player != null
+                    ? this.hasPermission(player, permission.toLowerCase(Locale.ROOT))
+                    : context.permissions().hasPermission(new HasCommandLevel(PermissionLevel.GAMEMASTERS));
+        };
+        ^///?}
+	}
+
+	@Override
 	public CompletableFuture<Boolean> hasOfflinePermission(
-			/^? if >=1.21.9 {^/ /^NameAndId ^//^?} else {^/ GameProfile /^?}^/ profile,
+			/^? if >=1.21.9 {^/ NameAndId /^?} else {^/ /^GameProfile ^//^?}^/ profile,
 			MinecraftServer server,
 			String permission
 	) {
 		return CompletableFuture.supplyAsync(() -> {
-			PermissionNode<Boolean> node = this.permissionNodes.get(permission);
+			PermissionNode<Boolean> node = this.permissionNodes.get(permission.toLowerCase(Locale.ROOT));
 			if (node == null) {
 				return false;
 			}
 			return PermissionAPI.getOfflinePermission(
-					/^? if >=1.21.9 {^/ /^profile.id() ^//^?} else {^/ profile.getId() /^?}^/,
+					/^? if >=1.21.9 {^/ profile.id() /^?} else {^/ /^profile.getId() ^//^?}^/,
 					node
 			);
 		});

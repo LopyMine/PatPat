@@ -9,7 +9,7 @@ import lombok.Setter;
 import net.lopymine.patpat.client.PatPatClient;
 import net.lopymine.patpat.client.config.PatPatClientConfig;
 import net.lopymine.patpat.client.config.list.PatPatClientPlayerListConfig;
-import net.lopymine.patpat.client.config.resourcepack.ListMode;
+import net.lopymine.patpat.entity.ListMode;
 import net.lopymine.patpat.client.config.sub.*;
 import net.lopymine.patpat.common.config.migrate.AbstractConfigMigrateHandler;
 import net.lopymine.patpat.common.config.vector.Vec3f;

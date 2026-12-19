@@ -19,7 +19,7 @@ public class PlayerExtension {
 	}
 
 	public static CompletableFuture<Boolean> hasPermission(
-			 NameAndId  profile,
+			NameAndId profile,
 			MinecraftServer server,
 			String permission
 	) {

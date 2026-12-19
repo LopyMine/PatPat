@@ -1,10 +1,9 @@
 package net.lopymine.patpat.entrypoint.loader.server;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.lopymine.patpat.packet.*;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
@@ -29,8 +28,12 @@ public interface IServerModLoader {
 
 	boolean hasPermission(ServerPlayer player, String permission);
 
+	default Predicate<CommandSourceStack> hasPermission(String permission) {
+		return context -> this.hasPermission(context.getPlayer(), permission);
+	}
+
 	CompletableFuture<Boolean> hasOfflinePermission(
-			 NameAndId  profile,
+			NameAndId  profile,
 			MinecraftServer server,
 			String permission
 	);

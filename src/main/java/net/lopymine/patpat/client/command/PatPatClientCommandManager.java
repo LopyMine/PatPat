@@ -6,7 +6,7 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.*;
 import lombok.experimental.ExtensionMethod;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.lopymine.patpat.PatPat;
+import net.lopymine.patpat.client.PatPatClient;
 import net.lopymine.patpat.client.command.ignore.PatPatClientIgnoreCommand;
 import net.lopymine.patpat.client.command.info.PatPatClientInfoCommand;
 import net.lopymine.patpat.client.command.list.PatPatClientListCommand;
@@ -18,7 +18,7 @@ import net.lopymine.patpat.logger.PatLogger;
 @ExtensionMethod(TextExtension.class)
 public class PatPatClientCommandManager {
 
-	public static final PatLogger LOGGER = PatPat.LOGGER.extend("CommandManager");
+	public static final PatLogger LOGGER = PatPatClient.LOGGER.extend("CommandManager");
 
 	private PatPatClientCommandManager() {
 		throw new IllegalStateException("Manager class");

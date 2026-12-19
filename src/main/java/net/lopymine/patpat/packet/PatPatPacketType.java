@@ -4,7 +4,6 @@ import java.util.function.Function;
 import lombok.Getter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
-import java.util.function.Function;
 
 @Getter
 public class PatPatPacketType<T extends BasePatPatPacket<T>> {

@@ -1,21 +1,21 @@
 package net.lopymine.patpat.server.command;
 
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.function.Predicate;
 import lombok.experimental.ExtensionMethod;
 
-import net.lopymine.patpat.*;
+import net.lopymine.patpat.PatPat;
 import net.lopymine.patpat.entrypoint.ServerMultiLoader;
-import net.lopymine.patpat.extension.*;
+import net.lopymine.patpat.extension.CommandExtension;
+import net.lopymine.patpat.extension.TextExtension;
 import net.lopymine.patpat.logger.PatLogger;
 import net.lopymine.patpat.server.command.info.PatPatServerInfoCommand;
-import net.lopymine.patpat.server.command.list.*;
-import net.lopymine.patpat.server.command.ratelimit.*;
+import net.lopymine.patpat.server.command.list.PatPatServerListCommand;
+import net.lopymine.patpat.server.command.ratelimit.PatPatServerRateLimitCommand;
 import net.lopymine.patpat.server.command.reload.PatPatServerConfigReloadCommand;
 import net.lopymine.patpat.server.config.PatPatServerConfig;
 import net.lopymine.patpat.server.ratelimit.PatPatServerRateLimitManager;
 import net.lopymine.patpat.utils.TextUtils;
-import net.minecraft.commands.*;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.MutableComponent;
 
 import static net.minecraft.commands.Commands.literal;
@@ -47,8 +47,8 @@ public class PatPatServerCommandManager {
 	}
 
 	public static Predicate<CommandSourceStack> permission(String permission) {
-		String id = "%s.command.%s".formatted(PatPat.MOD_ID, permission);
-		ServerMultiLoader.getInstance().registerPermission("command." + permission);
-		return (context) -> context.hasPatPatPermission(id);
+		permission = PatPat.MOD_ID + ".command." + permission;
+		ServerMultiLoader.getInstance().registerPermission(permission);
+		return ServerMultiLoader.getInstance().hasPermission(permission);
 	}
 }

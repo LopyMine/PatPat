@@ -8,7 +8,7 @@ import net.lopymine.patpat.server.config.migrate.*;
 import net.lopymine.patpat.util.PathUtils;
 import org.junit.jupiter.api.*;
 
-import net.lopymine.patpat.client.config.resourcepack.ListMode;
+import net.lopymine.patpat.entity.ListMode;
 import net.lopymine.patpat.server.config.list.PatPatServerPlayerListConfig;
 
 import java.io.*;
@@ -36,7 +36,7 @@ class PatPatServerConfigMigrateTests {
 			PatPatServerConfigMigrateVersion0 migrator = new PatPatServerConfigMigrateVersion0();
 			migrator.setConfigFolder(this.getConfigFolder());
 			migrator.setMigrateFileName(file.getName());
-			migrator.setConfig(config);
+			migrator.setServerConfig(config);
 			migrator.setListConfig(listConfig);
 			migrator.setShouldSave(false);
 
@@ -61,7 +61,7 @@ class PatPatServerConfigMigrateTests {
 			PatPatServerConfigMigrateVersion0 migrator = new PatPatServerConfigMigrateVersion0();
 			migrator.setConfigFolder(this.getConfigFolder());
 			migrator.setMigrateFileName(file.getName());
-			migrator.setConfig(config);
+			migrator.setServerConfig(config);
 			migrator.setListConfig(listConfig);
 			migrator.setShouldSave(false);
 

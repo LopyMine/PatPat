@@ -2,7 +2,7 @@ package net.lopymine.patpat.server.command.ratelimit.set;
 
 import lombok.experimental.ExtensionMethod;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 
@@ -29,14 +29,14 @@ public class PatPatServerRateLimitLimitCommand {
 	public static LiteralArgumentBuilder<CommandSourceStack> get() {
 		return literal("limit")
 				.requires(permission("ratelimit.set.limit"))
-				.then(argument(VALUE_KEY, IntegerArgumentType.integer(1))
+				.then(argument(VALUE_KEY, IntegerArgument.integer(1))
 						.executes(PatPatServerRateLimitLimitCommand::set));
 	}
 
 	public static int set(CommandContext<CommandSourceStack> context) {
 		PatPatServerConfig config = PatPatServerConfig.getInstance();
 		PatPatServerRateLimitConfig rateLimitConfig = config.getRateLimitConfig();
-		int value = IntegerArgumentType.getInteger(context, "value");
+		int value = IntegerArgument.getInteger(context, "value");
 		rateLimitConfig.setTokenLimit(value);
 		config.saveAsync();
 		Component text = CommandText.goldenArgs(

@@ -22,11 +22,11 @@ public class ClientNetworkUtils {
 		}
 
 		return PatPatClientPlayerListConfig.getInstance().getValues().entrySet().stream().flatMap(entry -> {
-			PlayerInfo playerListEntry = networkHandler.getPlayerInfo(entry.getKey());
-			if (playerListEntry == null) {
+			PlayerInfo playerInfo = networkHandler.getPlayerInfo(entry.getKey());
+			if (playerInfo == null) {
 				return Stream.of(entry.getValue());
 			}
-			return Stream.of(playerListEntry.getProfile().getName());
+			return Stream.of(playerInfo.getProfile().getName());
 		}).toList();
 	}
 }

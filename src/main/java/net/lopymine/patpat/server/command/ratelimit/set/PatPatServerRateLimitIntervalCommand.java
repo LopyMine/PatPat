@@ -2,7 +2,7 @@ package net.lopymine.patpat.server.command.ratelimit.set;
 
 import lombok.experimental.ExtensionMethod;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 
@@ -34,14 +34,14 @@ public class PatPatServerRateLimitIntervalCommand {
 	public static LiteralArgumentBuilder<CommandSourceStack> get() {
 		return literal("interval")
 				.requires(permission("ratelimit.set.interval"))
-				.then(argument(VALUE_KEY, StringArgumentType.word())
+				.then(argument(VALUE_KEY, StringArgument.word())
 						.executes(PatPatServerRateLimitIntervalCommand::set));
 	}
 
 	public static int set(CommandContext<CommandSourceStack> context) {
 		PatPatServerConfig config = PatPatServerConfig.getInstance();
 		PatPatServerRateLimitConfig rateLimitConfig = config.getRateLimitConfig();
-		String value = StringArgumentType.getString(context, "value");
+		String value = StringArgument.getString(context, "value");
 		try {
 			Time time = Time.of(value);
 			if (time.getValue() < 1) {

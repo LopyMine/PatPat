@@ -3,6 +3,7 @@ package net.lopymine.patpat.entrypoint.impl.neoforge.loader;
 //? if neoforge {
 /*import com.mojang.brigadier.CommandDispatcher;
 
+import java.util.Set;
 import java.util.function.Consumer;
 import net.lopymine.patpat.PatPat;
 import net.lopymine.patpat.client.resourcepack.AbstractResourceReloadListener;
@@ -11,25 +12,44 @@ import net.lopymine.patpat.entrypoint.loader.client.IClientModLoader;
 import net.lopymine.patpat.entrypoint.impl.neoforge.*;
 import net.lopymine.patpat.entrypoint.impl.neoforge.event.*;
 import net.lopymine.patpat.packet.*;
+import net.lopymine.patpat.packet.c2s.HelloPatPatServerC2SPacket;
+import net.lopymine.patpat.packet.s2c.HelloPatPatPlayerS2CPacket;
+import net.lopymine.patpat.packet.s2c.PatEntityS2CPacket;
+import net.lopymine.patpat.packet.s2c.PatEntityS2CPacketV2;
 import net.lopymine.patpat.utils.*;
 import net.minecraft.client.*;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.payload.MinecraftRegisterPayload;
+import net.neoforged.neoforge.network.payload.MinecraftUnregisterPayload;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 //? if >=1.21.10 {
 
-/^import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 
-^///?}
+//?}
 
 public class NeoForgeClientModLoader implements IClientModLoader {
+
+	private static final Set<Identifier> PLAY_S2C_CHANNELS = Set.of(
+			HelloPatPatPlayerS2CPacket.TYPE.getId(),
+			PatEntityS2CPacketV2.TYPE.getId(),
+			PatEntityS2CPacket.TYPE.getId()
+	);
+
+	@SuppressWarnings("UnstableApiUsage")
+	private static final ServerboundCustomPayloadPacket UNREGISTER_PACKET = new ServerboundCustomPayloadPacket(new MinecraftUnregisterPayload(PLAY_S2C_CHANNELS));
+	@SuppressWarnings("UnstableApiUsage")
+	private static final ServerboundCustomPayloadPacket REGISTER_PACKET = new ServerboundCustomPayloadPacket(new MinecraftRegisterPayload(PLAY_S2C_CHANNELS));
 
 	@Override
 	public void registerOnClientStop(Runnable runnable) {
@@ -38,7 +58,7 @@ public class NeoForgeClientModLoader implements IClientModLoader {
 
 	@Override
 	public void registerClientCommands(Consumer<CommandDispatcher<CommandSourceStack>> consumer) {
-		NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, (event) -> consumer.accept(event.getDispatcher()));
+		NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, event -> consumer.accept(event.getDispatcher()));
 	}
 
 	@Override
@@ -48,15 +68,15 @@ public class NeoForgeClientModLoader implements IClientModLoader {
 		^///?}
 
 		//? if <=1.21.4 {
-		NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, (p) -> {
+		/^NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, (p) -> {
 			renderer.render(Minecraft.getInstance().renderBuffers().bufferSource(), p.getPoseStack());
 		});
-		//?}
+		^///?}
 	}
 
 	@Override
 	public void registerAfterWorldTickListener(Consumer<ClientLevel> runnable) {
-		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, (p) -> {
+		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, p -> {
 			ClientLevel level = Minecraft.getInstance().level;
 			if (level == null) {
 				return;
@@ -68,17 +88,17 @@ public class NeoForgeClientModLoader implements IClientModLoader {
 	@Override
 	public void registerResourceReloadListener(AbstractResourceReloadListener listener) {
 		//? if >=1.21.4 {
-		/^NeoForgeClientEntrypoint.getEventBus().addListener(AddClientReloadListenersEvent.class, (e) -> e.addListener(listener.getId(), listener));
-		 ^///?}
+		NeoForgeClientEntrypoint.getEventBus().addListener(AddClientReloadListenersEvent.class, e -> e.addListener(listener.getId(), listener));
+		 //?}
 
 		//? if <=1.21.1 {
-		NeoForgeClientEntrypoint.getEventBus().addListener(RegisterClientReloadListenersEvent.class, (e) -> e.registerReloadListener(listener));
-		//?}
+		/^NeoForgeClientEntrypoint.getEventBus().addListener(RegisterClientReloadListenersEvent.class, (e) -> e.registerReloadListener(listener));
+		^///?}
 	}
 
 	@Override
 	public void registerKeybinding(KeyMapping keybinding) {
-		NeoForgeClientEntrypoint.getEventBus().addListener(RegisterKeyMappingsEvent.class, (event) -> event.register(keybinding));
+		NeoForgeClientEntrypoint.getEventBus().addListener(RegisterKeyMappingsEvent.class, event -> event.register(keybinding));
 	}
 
 	@Override
@@ -110,14 +130,14 @@ public class NeoForgeClientModLoader implements IClientModLoader {
 
 	@Override
 	public void registerClientPlayerLogListener(ClientPlayerLogListener consumer) {
-		NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, (e) -> consumer.onLog(false));
-		NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, (e) -> consumer.onLog(true));
+		NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, _ -> consumer.onLog(false));
+		NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, _ -> consumer.onLog(true));
 	}
 
 	@Override
 	public void registerClientPackets(Consumer<ClientPacketRegister> consumer) {
 		//? if <=1.21.4 {
-		ClientPacketRegister register = new ClientPacketRegister() {
+		/^ClientPacketRegister register = new ClientPacketRegister() {
 			@Override
 			public <P extends BasePatPatPacket<P>> void register(PatPatPacketType<P> type, PatPatClientPacketHandler<P> handler) {
 				if (!(ServerMultiLoader.getInstance() instanceof NeoForgeServerModLoader serverLoader)) {
@@ -127,16 +147,20 @@ public class NeoForgeClientModLoader implements IClientModLoader {
 			}
 		};
 		consumer.accept(register);
-		//?}
+		^///?}
 
 		//? if >=1.21.10 {
-		/^NeoForgeClientEntrypoint.getEventBus().addListener(RegisterClientPayloadHandlersEvent.class, (event) -> {
+		NeoForgeClientEntrypoint.getEventBus().addListener(RegisterClientPayloadHandlersEvent.class, event -> {
 			ClientPacketRegister register = new ClientPacketRegister() {
 				@Override
 				public <P extends BasePatPatPacket<P>> void register(PatPatPacketType<P> type, PatPatClientPacketHandler<P> handler) {
 					IPayloadHandler<P> payloadHandler = (packet, context) -> {
 						if (packet instanceof PingPatPacket<?, ?> pingPacket) {
-							pingPacket.setPacketReply(context::reply);
+							pingPacket.setPacketReply(reply -> {
+								if (context.listener().hasChannel(reply.getPatPatType().getId())) {
+									context.reply(reply);
+								}
+							});
 						}
 						handler.handle(packet);
 					};
@@ -145,20 +169,37 @@ public class NeoForgeClientModLoader implements IClientModLoader {
 			};
 			consumer.accept(register);
 		});
-		^///?}
+		//?}
+
+		NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, e -> {
+			ClientPacketListener listener = e.getPlayer().connection;
+			if(listener.getConnectionType().isNeoForge()) {
+				return;
+			}
+			if(!listener.hasChannel(HelloPatPatServerC2SPacket.TYPE.getId())) {
+				return;
+			}
+
+			listener.send(UNREGISTER_PACKET);
+			listener.send(REGISTER_PACKET);
+		});
 	}
 
 	@Override
 	public void sendPacketToServer(BasePatPatPacket<?> packet) {
 		if (packet instanceof PongPatPacket<?> pingPong && pingPong.canPong()) {
 			pingPong.pong(packet);
-		} else {
-			//? if >=1.21.10 {
-			/^ClientPacketDistributor.sendToServer(packet);
-			^///?} else {
-			PacketDistributor.sendToServer(packet);
-			//?}
+			return;
 		}
+		ClientPacketListener connection = Minecraft.getInstance().getConnection();
+		if (connection == null || !connection.hasChannel(packet.getPatPatType().getId())) {
+			return;
+		}
+		//? if >=1.21.10 {
+		ClientPacketDistributor.sendToServer(packet);
+		//?} else {
+		/^PacketDistributor.sendToServer(packet);
+		^///?}
 	}
 
 }

@@ -5,7 +5,7 @@ import com.google.gson.stream.JsonReader;
 import lombok.Setter;
 
 import net.lopymine.patpat.*;
-import net.lopymine.patpat.client.config.resourcepack.ListMode;
+import net.lopymine.patpat.entity.ListMode;
 import net.lopymine.patpat.common.config.migrate.AbstractConfigMigrateHandler;
 import net.lopymine.patpat.server.config.*;
 import net.lopymine.patpat.server.config.list.PatPatServerPlayerListConfig;
@@ -20,7 +20,7 @@ public class PatPatServerConfigMigrateVersion0 extends AbstractConfigMigrateHand
 	private static final String MIGRATE_FILE_NAME = "patpat.json5";
 	private static final String MIGRATE_VERSION = "0";
 
-	private PatPatServerConfig config;
+	private PatPatServerConfig serverConfig;
 	private PatPatServerPlayerListConfig listConfig;
 
 	public PatPatServerConfigMigrateVersion0() {
@@ -70,7 +70,7 @@ public class PatPatServerConfigMigrateVersion0 extends AbstractConfigMigrateHand
 			JsonObject rootObj = JsonParser.parseReader(reader).getAsJsonObject();
 
 			String listModeStr = rootObj.get("listMode").getAsString();
-			PatPatServerConfig config = this.config == null ? PatPatServerConfig.getNewInstance().get() : this.config;
+			PatPatServerConfig config = this.serverConfig == null ? PatPatServerConfig.getNewInstance().get() : this.serverConfig;
 			config.setListMode(ListMode.getByIdOrDefault(listModeStr, ListMode.DISABLED));
 
 			PatPatServerPlayerListConfig playerListConfig = this.listConfig == null ? new PatPatServerPlayerListConfig() : this.listConfig;

@@ -34,7 +34,7 @@ public class PatPatServerListInfoCommand {
 	private static int onInfo(CommandContext<CommandSourceStack> context) {
 		PatPatServerConfig config = PatPatServerConfig.getInstance();
 		Map<UUID, String> map = PatPatServerPlayerListConfig.getInstance().getValues();
-		PatPatCommonListChangeCommand.sendInfo(map, config.getListMode(), (component) -> context.sendMsg(component));
+		PatPatCommonListChangeCommand.sendInfo(map, config.getListMode(), component -> context.sendMsg(component));
 		return Command.SINGLE_SUCCESS;
 	}
 

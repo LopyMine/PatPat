@@ -12,7 +12,7 @@ import net.lopymine.patpat.client.command.argument.EntityTypeArgumentType;
 import net.lopymine.patpat.client.config.list.PatPatClientIgnoreMobListConfig;
 import net.lopymine.patpat.extension.ClientCommandExtension;
 import net.lopymine.patpat.utils.*;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import static net.lopymine.patpat.client.command.PatPatClientCommandManager.argument;
@@ -35,29 +35,13 @@ public class PatPatClientIgnoreCommand {
 
 	public static LiteralArgumentBuilder<FabricClientCommandSource> getAdd() {
 		return literal("add")
-				.then(argument(ENTITY_TYPE_ARGUMENT_NAME, EntityTypeArgumentType.entityType())
-						.suggests((context, builder) -> SharedSuggestionProvider
-								.suggestResource(VersionedThings.ENTITY_TYPE.stream()
-												.filter(
-														entityType -> entityType.isEnabled((context.getSource()).enabledFeatures()) && entityType.canSummon()
-												),
-										builder,
-										EntityType::getKey,
-										EntityType::getDescription)
-						)
+				.then(argument(ENTITY_TYPE_ARGUMENT_NAME, EntityTypeArgumentType.entityType(true))
 						.executes(context -> onIgnoreChange(context, true)));
 	}
 
 	public static LiteralArgumentBuilder<FabricClientCommandSource> getRemove() {
 		return literal("remove")
-				.then(argument(ENTITY_TYPE_ARGUMENT_NAME, EntityTypeArgumentType.entityType())
-						.suggests((context, builder) -> SharedSuggestionProvider
-								.suggestResource(PatPatClientIgnoreMobListConfig.getInstance().getValues().stream().toList(),
-										builder,
-										EntityType::getKey,
-										EntityType::getDescription
-								)
-						)
+				.then(argument(ENTITY_TYPE_ARGUMENT_NAME, EntityTypeArgumentType.entityType(false))
 						.executes(context -> onIgnoreChange(context, false)));
 	}
 
@@ -69,18 +53,9 @@ public class PatPatClientIgnoreCommand {
 		Component text;
 		if (success) {
 			config.saveAsync();
-			if (add) {
-				text = CommandText.goldenArgs("ignore.add.success", entityTypeStringed).finish();
-			} else {
-				text = CommandText.goldenArgs("ignore.remove.success", entityTypeStringed).finish();
-			}
-		} else {
-			if (add) {
-				text = CommandText.goldenArgs("ignore.add.already", entityTypeStringed).finish();
-			} else {
-				text = CommandText.goldenArgs("ignore.remove.already", entityTypeStringed).finish();
-			}
 		}
+		String key = "ignore."+ (add ? "add" : "remove") + (success ? ".success" : ".already");
+		text = CommandText.goldenArgs(key, entityTypeStringed).finish();
 		context.sendMsg(text);
 		return Command.SINGLE_SUCCESS;
 	}

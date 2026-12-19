@@ -96,7 +96,7 @@ public class PatPatServerPacketManager {
 				continue;
 			}
 			LOGGER.debug("Sending pat packet to {} from {}", player.getName().getString(), sender.getName().getString());
-			ServerMultiLoader.getInstance().sendPacketToPlayer(player, getPatPacket(entity, player));
+			ServerMultiLoader.getInstance().sendPacketToPlayer(player, getPatPacket(entity, sender));
 		}
 	}
 

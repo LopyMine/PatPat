@@ -9,6 +9,7 @@ import net.lopymine.patpat.client.config.resourcepack.*;
 import net.lopymine.patpat.client.render.PatPatClientRenderer;
 import net.lopymine.patpat.client.render.PatPatClientRenderer.PacketPat;
 import net.lopymine.patpat.common.Version;
+import net.lopymine.patpat.entity.ListMode;
 import net.lopymine.patpat.entrypoint.ClientMultiLoader;
 import net.lopymine.patpat.entrypoint.loader.client.IClientModLoader.ClientPacketRegister;
 import net.lopymine.patpat.logger.PatLogger;

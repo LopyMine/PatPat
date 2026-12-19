@@ -7,9 +7,9 @@ import com.mojang.serialization.*;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.lopymine.patpat.*;
-import net.lopymine.patpat.client.config.resourcepack.*;
 import net.lopymine.patpat.common.Version;
 import net.lopymine.patpat.common.config.*;
+import net.lopymine.patpat.entity.ListMode;
 import net.lopymine.patpat.logger.PatLogger;
 import net.lopymine.patpat.server.config.sub.PatPatServerRateLimitConfig;
 import net.lopymine.patpat.utils.*;
@@ -50,7 +50,8 @@ public class PatPatServerConfig {
 	}
 
 	public static PatPatServerConfig reload() {
-		return INSTANCE = PatPatServerConfig.read();
+		INSTANCE = PatPatServerConfig.read();
+		return INSTANCE;
 	}
 
 	public static Supplier<PatPatServerConfig> getNewInstance() {

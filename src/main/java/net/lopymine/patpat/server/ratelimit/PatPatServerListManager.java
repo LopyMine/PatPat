@@ -1,6 +1,6 @@
 package net.lopymine.patpat.server.ratelimit;
 
-import net.lopymine.patpat.client.config.resourcepack.ListMode;
+import net.lopymine.patpat.entity.ListMode;
 
 import net.lopymine.patpat.server.config.*;
 import net.lopymine.patpat.server.config.list.PatPatServerPlayerListConfig;

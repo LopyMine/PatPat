@@ -1,10 +1,13 @@
-package net.lopymine.patpat.client.config.resourcepack;
+package net.lopymine.patpat.entity;
 
 import com.mojang.serialization.Codec;
 import net.lopymine.patpat.utils.TextUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Arrays;
+import java.util.List;
 
 public enum ListMode {
 	WHITELIST(ChatFormatting.GREEN),
@@ -13,6 +16,7 @@ public enum ListMode {
 
 	public static final Codec<ListMode> CODEC = Codec.STRING
 			.xmap(string -> ListMode.getByIdOrDefault(string, DISABLED), Enum::name);
+	public static final List<String> VALUES = Arrays.stream(ListMode.values()).map(Enum::name).toList();
 
 	private final ChatFormatting formatting;
 

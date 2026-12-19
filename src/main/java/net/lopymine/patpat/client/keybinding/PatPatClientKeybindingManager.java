@@ -46,7 +46,7 @@ public class PatPatClientKeybindingManager {
 				keybinding.sendBindingKeys();
 				screen.selectedKey = null;
 			}
-			((KeyBindsScreenAccessor) (screen)).getList().refreshEntries();
+			((KeyBindsScreenAccessor) (screen)).getList().resetMappingAndUpdateButtons();
 			cancel.run();
 		}
 	}
@@ -63,7 +63,7 @@ public class PatPatClientKeybindingManager {
 				keybinding.sendBindingKeys();
 				screen.selectedKey = null;
 			}
-			((KeyBindsScreenAccessor) (screen)).getList().refreshEntries();
+			((KeyBindsScreenAccessor) (screen)).getList().resetMappingAndUpdateButtons();
 			cancel.run();
 		}
 	}

@@ -76,7 +76,7 @@ public class PatPatClientStatsConfig {
 		String entityId = id.toString();
 		PatsCounter patsCounter = this.patsPerEntity.get(entityId);
 		if (patsCounter == null) {
-			this.patsPerEntity.put(entityId, new PatsCounter(0));
+			this.patsPerEntity.put(entityId, new PatsCounter(1));
 		} else {
 			patsCounter.totalPats++;
 		}
@@ -93,7 +93,7 @@ public class PatPatClientStatsConfig {
 
 	@Getter
 	@AllArgsConstructor
-	private static class PatsCounter {
+	public static class PatsCounter {
 
 		public static final Codec<PatsCounter> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				option("pats", 0L, Codec.LONG, PatsCounter::getTotalPats)

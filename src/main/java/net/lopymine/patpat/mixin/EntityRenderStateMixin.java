@@ -14,6 +14,9 @@ public class EntityRenderStateMixin implements EntityRenderStateWithParent {
 	@Unique
 	private float patPat$tickDelta;
 
+	@Unique
+	private float patPat$squish = 1F;
+
 	@Override
 	public void patPat$setEntity(Entity entity) {
 		this.patPat$entity = entity;
@@ -32,5 +35,15 @@ public class EntityRenderStateMixin implements EntityRenderStateWithParent {
 	@Override
 	public float patPat$getTickDelta() {
 		return this.patPat$tickDelta;
+	}
+
+	@Override
+	public void patPat$setSquish(float squish) {
+		this.patPat$squish = squish;
+	}
+
+	@Override
+	public float patPat$getSquish() {
+		return this.patPat$squish;
 	}
 }

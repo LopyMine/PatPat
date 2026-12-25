@@ -19,6 +19,10 @@ public class LivingEntityRendererMixin {
 	private void render(LivingEntityRenderState livingEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState, CallbackInfo ci) {
 		Entity entity = ((EntityRenderStateWithParent) livingEntityRenderState).patPat$getEntity();
 		float tickDelta = ((EntityRenderStateWithParent) livingEntityRenderState).patPat$getTickDelta();
+		float squish = ((EntityRenderStateWithParent) livingEntityRenderState).patPat$getSquish();
+		if (squish != 1F) {
+			poseStack.scale(1F, squish, 1F);
+		}
 		if (!(entity instanceof LivingEntity livingEntity)) {
 			return;
 		}

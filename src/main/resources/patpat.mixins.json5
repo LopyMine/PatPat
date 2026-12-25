@@ -29,7 +29,8 @@
 		"EnderDragonRendererMixin",
 		"MultiPlayerGameModeMixin",
 		"GuiMixin",
-		"KeyMappingAccessor"
+		"KeyMappingAccessor",
+		"PatStatsTestButtonMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

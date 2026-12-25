@@ -66,5 +66,6 @@ public class EntityRendererMixin {
 	private void getAndUpdateRenderState(Entity entity, float tickDelta, CallbackInfoReturnable<EntityRenderState> cir) {
 		((EntityRenderStateWithParent) cir.getReturnValue()).patPat$setTickDelta(tickDelta);
 		((EntityRenderStateWithParent) cir.getReturnValue()).patPat$setEntity(entity);
+		((EntityRenderStateWithParent) cir.getReturnValue()).patPat$setSquish(1F);
 	}
 }

@@ -7,6 +7,7 @@ import net.lopymine.patpat.client.config.PatPatClientConfig;
 import net.lopymine.patpat.entrypoint.ClientMultiLoader;
 import net.lopymine.patpat.mixin.KeyBindsScreenAccessor;
 import net.lopymine.patpat.utils.RLUtils;
+import net.lopymine.patpat.utils.mixin.ScreenWithPatPatKeybinding;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 
@@ -47,6 +48,17 @@ public class PatPatClientKeybindingManager {
 				screen.selectedKey = null;
 			}
 			((KeyBindsScreenAccessor) (screen)).getList().resetMappingAndUpdateButtons();
+			cancel.run();
+		}
+	}
+
+	public static void handlePatPatKeybindingOnKeyReleased(
+			KeyMapping mapping,
+			KeyBindsScreen screen,
+			Runnable cancel
+	) {
+		if (mapping instanceof PatPatKeybinding) {
+			((ScreenWithPatPatKeybinding) screen).patPat$onKeyReleased();
 			cancel.run();
 		}
 	}

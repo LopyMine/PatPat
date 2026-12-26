@@ -136,6 +136,7 @@ public class PatStatsMob {
 		}
 		state.nameTag      = null;
 		state.scoreText    = null;
+		state.lightCoords  = 0xF000F0;
 		state.outlineColor = 0;
 		state.shadowPieces.clear();
 

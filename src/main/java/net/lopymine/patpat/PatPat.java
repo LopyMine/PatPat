@@ -6,6 +6,7 @@ import net.lopymine.patpat.logger.PatLogger;
 import net.lopymine.patpat.server.command.PatPatServerCommandManager;
 import net.lopymine.patpat.server.event.PatPatServerPlayerEvents;
 import net.lopymine.patpat.server.packet.PatPatServerPacketManager;
+import net.lopymine.patpat.tests.PatPatTestServerAgent;
 
 public class PatPat {
 
@@ -25,6 +26,7 @@ public class PatPat {
 		PatPatServerCommandManager.register();
 		PatPatServerPlayerEvents.register();
 		ServerMultiLoader.getInstance().registerServerPackets(PatPatServerPacketManager::register);
+		PatPatTestServerAgent.register();
 
 		PatPat.LOGGER.info("PatPat Initialized");
 		PatPat.LOGGER.debug("Debug Mode Enabled");

@@ -80,6 +80,9 @@ public class YACLBridge {
 		if (abstractOption instanceof PatListOption<?> listOption) {
 			return (Option<T>) getListOption(listOption);
 		}
+		if (abstractOption instanceof ActionOption actionOption) {
+			return (Option<T>) getActionOption(actionOption);
+		}
 		PatOption<T> option = (PatOption<T>) abstractOption;
 
 		Option.Builder<T> builder = Option.createBuilder();
@@ -111,6 +114,18 @@ public class YACLBridge {
 		} else {
 			throw new IllegalArgumentException("Unsupported Option type: " + option);
 		}
+		return builder.build();
+	}
+
+	private static ButtonOption getActionOption(ActionOption option) {
+		ButtonOption.Builder builder = ButtonOption.createBuilder();
+		builder.name(option.getName());
+		builder.text(option.getText());
+		PatDescription description = option.getDescription();
+		if (description != null) {
+			builder.description(getDescription(description));
+		}
+		builder.action((screen, button) -> option.getAction().accept(screen));
 		return builder.build();
 	}
 

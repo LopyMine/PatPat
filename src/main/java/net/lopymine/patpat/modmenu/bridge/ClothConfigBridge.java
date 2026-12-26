@@ -73,6 +73,9 @@ public class ClothConfigBridge {
 		if (option instanceof PatListOption<?> listOption) {
 			return getListOption(listOption, entryBuilder);
 		}
+		if (option instanceof ActionOption actionOption) {
+			return new ClothActionEntry(actionOption);
+		}
 
 		PatDescription description = option.getDescription();
 

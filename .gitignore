@@ -31,6 +31,7 @@ bin/
 # mossy
 
 runs/
+/runs-tests/
 libs/
 personal/
 

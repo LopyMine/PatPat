@@ -29,8 +29,14 @@
 		"EnderDragonRendererMixin",
 		"MultiPlayerGameModeMixin",
 		"GuiMixin",
+		"tests.WindowMixin",
+		"tests.KeyboardHandlerMixin",
+		"tests.KeyboardHandlerInvoker",
+		"tests.MouseHandlerMixin",
+		"tests.MouseHandlerInvoker",
+		"tests.AbstractSelectionListInvoker",
 		"KeyMappingAccessor",
-		"PatStatsTestButtonMixin"
+		"PauseScreenMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

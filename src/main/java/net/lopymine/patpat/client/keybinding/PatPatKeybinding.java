@@ -19,6 +19,7 @@ import org.lwjgl.sdl.SDLMouse;
 public class PatPatKeybinding extends KeyMapping {
 
 	public static final KeybindingCombination DEFAULT_COMBINATION = getDefaultCombination();
+	@Getter
 	private final PressableKeybindingCombination combination = new PressableKeybindingCombination();
 	@Getter
 	private boolean binding;

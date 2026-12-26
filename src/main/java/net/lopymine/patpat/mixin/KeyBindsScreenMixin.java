@@ -31,6 +31,13 @@ public class KeyBindsScreenMixin implements ScreenWithPatPatKeybinding {
 		PatPatClientKeybindingManager.handlePatPatKeybindingOnMouseClick(this.selectedKey, (KeyBindsScreen) (Object) (this), button, () -> cir.setReturnValue(false));
 	}
 
+	//? if neoforge {
+	/*@Inject(at = @At("HEAD"), method = "keyReleased", cancellable = true)
+	private void handlePatPatKeybindingOnKeyReleased(net.minecraft.client.input.KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+		PatPatClientKeybindingManager.handlePatPatKeybindingOnKeyReleased(this.selectedKey, (KeyBindsScreen) (Object) (this), () -> cir.setReturnValue(true));
+	}
+	*///?}
+
 	@Override
 	public void patPat$onKeyReleased() {
 		if (this.selectedKey instanceof PatPatKeybinding keybinding && keybinding.isBinding()) {

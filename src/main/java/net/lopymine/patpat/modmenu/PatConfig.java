@@ -2,12 +2,14 @@ package net.lopymine.patpat.modmenu;
 
 import lombok.*;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 import net.lopymine.patpat.client.config.PatPatClientConfig;
 
 import net.lopymine.patpat.client.config.list.PatPatClientProxLibServersWhitelistConfig;
 import net.lopymine.patpat.client.config.sub.PatPatClientFunConfig;
+import net.lopymine.patpat.client.screen.stats.PatStatsPodiumScreen;
 import net.lopymine.patpat.modmenu.common.*;
 import net.lopymine.patpat.modmenu.common.image.ImageType;
 import net.lopymine.patpat.modmenu.common.image.PatImage;
@@ -66,6 +68,12 @@ public class PatConfig {
 								.defaultValue(defConfig.getMainConfig().isDebugLogEnabled())
 								.getter(() -> config.getMainConfig().isDebugLogEnabled())
 								.setter(config.getMainConfig()::setDebugLogEnabled)
+								.build()
+						)
+						.addOption(ActionOption.builder()
+								.key("stats")
+								.text(ModMenuUtils.getCustom(ModMenuUtils.getOptionKey("stats"), "text"))
+								.action(screen -> Minecraft.getInstance().gui.setScreen(new PatStatsPodiumScreen(screen)))
 								.build()
 						)
 						.build()

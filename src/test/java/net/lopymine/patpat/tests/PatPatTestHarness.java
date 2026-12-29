@@ -166,10 +166,12 @@ public class PatPatTestHarness implements AutoCloseable {
 			Path dir = this.laneDir(name);
 			Files.createDirectories(dir);
 			deleteRecursively(dir.resolve("config"));
+			deleteRecursively(dir.resolve("mods"));
 			Files.writeString(dir.resolve(PORT_FILE_NAME), String.valueOf(this.getPort()));
 		}
 
 		Path serverDir = this.laneDir("server");
+		Files.deleteIfExists(serverDir.resolve("ops.json"));
 		Files.writeString(serverDir.resolve("eula.txt"), "eula=true\n");
 
 		String properties = String.join("\n",
@@ -227,11 +229,19 @@ public class PatPatTestHarness implements AutoCloseable {
 	}
 
 	public void installSuiteAssets(String suite) throws IOException {
+		this.installSuiteAssets(suite, "client");
+	}
+
+	public void installServerSuiteAssets(String suite) throws IOException {
+		this.installSuiteAssets(suite, "server");
+	}
+
+	private void installSuiteAssets(String suite, String name) throws IOException {
 		Path source = this.suiteDir(suite);
 		if (!Files.isDirectory(source)) {
 			return;
 		}
-		Path dest = this.laneDir("client");
+		Path dest = this.laneDir(name);
 		try (Stream<Path> stream = Files.list(source)) {
 			List<Path> directories = stream.filter(Files::isDirectory).toList();
 			for (Path directory : directories) {

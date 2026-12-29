@@ -1,10 +1,13 @@
 package net.lopymine.patpat.tests;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.lopymine.patpat.entrypoint.*;
 import net.lopymine.patpat.entrypoint.loader.IEarlyCommonModLoader.ModEnvironment;
 import net.lopymine.patpat.tests.PatPatTestAgent.PatPatTestRequest;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 
 public class PatPatTestServerAgent {
 
@@ -93,6 +96,20 @@ public class PatPatTestServerAgent {
 				future.get();
 				agent.ok(request, "");
 			}
+			case "RUN_AS" -> {
+				MinecraftServer current = awaitServer();
+				String[] arguments = request.argument().split(" ", 2);
+				CompletableFuture<Boolean> future = new CompletableFuture<>();
+				current.execute(() -> {
+					try {
+						future.complete(runAs(current, arguments[0], arguments[1]));
+					} catch (Exception e) {
+						future.completeExceptionally(e);
+					}
+				});
+				agent.ok(request, String.valueOf(future.get()));
+			}
+			case "PLAYER_NAME" -> agent.ok(request, getPlayer(awaitServer()).getName().getString());
 			case "QUIT" -> {
 				MinecraftServer current = awaitServer();
 				current.halt(false);
@@ -100,6 +117,26 @@ public class PatPatTestServerAgent {
 			}
 			default -> agent.error(request, "Unknown command: " + request.command());
 		}
+	}
+
+	private static boolean runAs(MinecraftServer current, String name, String command) {
+		AtomicBoolean executed = new AtomicBoolean();
+		CommandSourceStack source = ("console".equals(name) ? current.createCommandSourceStack() : getPlayer(current).createCommandSourceStack())
+				//? if >=1.20.3 {
+				.withCallback((success, result) -> executed.set(success));
+				//?} else {
+				/*.withCallback((context, success, result) -> executed.set(success));
+				*///?}
+		//? if >=1.19 {
+		current.getCommands().performPrefixedCommand(source, command);
+		//?} else {
+		/*current.getCommands().performCommand(source, command);
+		*///?}
+		return executed.get();
+	}
+
+	private static ServerPlayer getPlayer(MinecraftServer current) {
+		return current.getPlayerList().getPlayers().get(0);
 	}
 
 	private static MinecraftServer awaitServer() {

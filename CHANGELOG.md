@@ -1,4 +1,14 @@
-- Fixed crash on game startup
-- Fixes crash after patting any entity on server with NeoForge
-- Fixed compatibility with amecs mod
-- Fixed patting with "Toggle Shift" option enabled
+- Added statistics screen for your pats (open it from the pause menu or mod settings)
+- Added ability to pat mobs and players riding the same vehicle as you
+- Improved config saving, now it will not be corrupted if the game closes unexpectedly
+- Improved "/patpat reload", now it keeps previous settings and warns you if config has errors
+- Fixed game crash on startup when config file is corrupted
+- Fixed server crash with ServerReplay mod on Fabric
+- Fixed server commands not working from console
+- Fixed custom rate limit bypass permission on Forge and NeoForge
+- Fixed patting inside and near Create contraptions (trains, elevators and others)
+- Fixed missing hand and pat animation on GeckoLib mobs for 1.16.5-1.19.3, 1.21.4 and 1.21.10-26.1
+- Fixed endless patting on mobs from some mods (like Chiikawa and Isle of Berk)
+- Fixed pat animation on lying mobs (like cats on a bed)
+- Fixed too strong pat animation for 1.20.5-1.21.1 and 26.1
+- Fixed patting the Ender Dragon for 1.21.11-26.1

@@ -31,11 +31,14 @@ mossyDependencies {
 		override("mossyCompileOnly", "sodium")
 		override("mossyCompileOnly", "controlling")
 		override("mossyCompileOnly", "searchables")
-		override("mossyCompileOnly", "cloth-config")
 		override("mossyCompileOnly", "geckolib")
 
-		if (sc.current.project == "neoforge-1.20.2" || sc.current.project == "neoforge-1.20.4") {
+		def yaclCompileOnly = sc.current.project == "neoforge-1.20.2" || sc.current.project == "neoforge-1.20.4"
+		if (yaclCompileOnly) {
 			override("mossyCompileOnly", "yacl")
+		}
+		if (!yaclCompileOnly && prop("dep.yacl") != "unknown") {
+			override("mossyCompileOnly", "cloth-config")
 		}
 
 		disable("fabric-permissions-api")
@@ -67,6 +70,10 @@ dependencies {
 		testImplementation("net.fabricmc:fabric-loader-junit:${prop("build.fabric_loader")}")
 		if (sc.current.project.startsWith("fabric-") && sc.current.version.toString() == "1.17") {
 			mossyImplementation("iris:iris-mc1.17-1.1.1")
+		}
+		if (prop("dep.yacl") == "unknown") {
+			def clothConfig = configurations.detachedConfiguration(dependencies.create("maven.modrinth:cloth-config:${prop("dep.cloth-config")}"))
+			localRuntime(zipTree(provider { clothConfig.singleFile }).matching { include("META-INF/jars/*.jar") })
 		}
 	}
 
@@ -118,11 +125,13 @@ registerGameTest("twoPlayersGameTest", "twoPlayersGameTest", "Runs the PatPat tw
 registerGameTest("singleplayerGameTest", "singleplayerGameTest", "Runs the PatPat singleplayer game test, spawning a single client")
 registerGameTest("keybindingGameTest", "keybindingGameTest", "Runs the PatPat keybinding game test, rebinding the keybinding with real input")
 registerGameTest("controllingGameTest", "controllingGameTest", "Runs the PatPat keybinding game test, but with Controlling mod, rebinding the keybinding with real input")
+registerGameTest("commandsGameTest", "commandsGameTest", "Runs the PatPat commands game test, checking access of the console, a player and an operator, with and without a permissions mod")
 registerGameTest("shadersGameTest", "shadersGameTest", "Runs the PatPat shaders game test, launching with the configured mods and shader packs")
 
 if (project.hasProperty("patpat.test.port")) {
 	tasks.withType(JavaExec).configureEach {
 		jvmArgs("-Dpatpat.test.port=${project.property("patpat.test.port")}")
+		jvmArgs("-Dsun.net.client.defaultConnectTimeout=5000", "-Dsun.net.client.defaultReadTimeout=5000")
 		if (project.hasProperty("patpat.test.jvmargs")) {
 			jvmArgs(project.property("patpat.test.jvmargs").toString().split(" ").findAll { argument -> !argument.isEmpty() })
 		}

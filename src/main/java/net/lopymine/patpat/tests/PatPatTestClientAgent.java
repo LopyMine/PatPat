@@ -189,9 +189,18 @@ public class PatPatTestClientAgent {
 
 		int[] attempt = {1};
 		int[] attemptStartedAt = {0};
-		startConnecting(minecraft, serverAddress, data);
+		boolean[] started = {false};
 
 		return () -> {
+			if (!started[0]) {
+				if (minecraft.getOverlay() != null) {
+					return false;
+				}
+				started[0]          = true;
+				attemptStartedAt[0] = ticks;
+				startConnecting(minecraft, serverAddress, data);
+				return false;
+			}
 			if (minecraft.level != null && minecraft.player != null && minecraft.getConnection() != null) {
 				return true;
 			}

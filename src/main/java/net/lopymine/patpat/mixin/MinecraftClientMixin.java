@@ -1,19 +1,24 @@
 package net.lopymine.patpat.mixin;
 
+import net.lopymine.patpat.client.config.PatPatClientConfig;
 import net.lopymine.patpat.client.keybinding.*;
+import net.lopymine.patpat.client.screen.stats.PatStatsSelectionScreen;
 import net.lopymine.patpat.tests.*;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.*;
+import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.lopymine.patpat.client.manager.PatPatClientManager;
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftClientMixin {
+
+	@Shadow
+	public Screen screen;
 
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void tickPatCooldown(CallbackInfo ci) {
@@ -27,6 +32,14 @@ public abstract class MinecraftClientMixin {
 	@Inject(at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;rightClickDelay:I", ordinal = 0, opcode = Opcodes.GETFIELD), method = "tick")
 	private void continuePatsWhenPressed(CallbackInfo ci) {
 		PatPatClientManager.requestPat();
+	}
+
+	@ModifyVariable(at = @At("HEAD"), method = "setScreen", argsOnly = true)
+	private Screen openStatsSelection(Screen newScreen) {
+		if (newScreen instanceof StatsScreen && this.screen instanceof PauseScreen && PatPatClientConfig.getInstance().getMainConfig().isModEnabled()) {
+			return new PatStatsSelectionScreen(this.screen);
+		}
+		return newScreen;
 	}
 
 	@Inject(at = @At("HEAD"), method = "setScreen")

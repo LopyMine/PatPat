@@ -1,6 +1,6 @@
 package net.lopymine.patpat.server.config;
 
-import java.util.function.Supplier;
+import java.util.function.*;
 import lombok.*;
 
 import com.mojang.serialization.*;
@@ -16,6 +16,7 @@ import net.lopymine.patpat.utils.*;
 
 import java.io.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static net.lopymine.patpat.utils.CodecUtils.option;
 
@@ -50,15 +51,30 @@ public class PatPatServerConfig {
 	}
 
 	public static PatPatServerConfig reload() {
-		return INSTANCE = PatPatServerConfig.read();
+		return reload((backup) -> {});
+	}
+
+	public static PatPatServerConfig reload(Consumer<String> brokenConfigListener) {
+		PatPatServerConfig previous = INSTANCE;
+		AtomicReference<String> brokenConfig = new AtomicReference<>();
+		INSTANCE = ConfigUtils.readConfig(CODEC, CONFIG_FILE, LOGGER, brokenConfig::set);
+
+		String backup = brokenConfig.get();
+		if (backup == null) {
+			return INSTANCE;
+		}
+		if (previous != null) {
+			INSTANCE = previous;
+			if (!backup.equals(CONFIG_FILE.getName())) {
+				previous.save();
+			}
+		}
+		brokenConfigListener.accept(backup);
+		return INSTANCE;
 	}
 
 	public static Supplier<PatPatServerConfig> getNewInstance() {
 		return () -> CodecUtils.parseNewInstanceHacky(CODEC);
-	}
-
-	private static PatPatServerConfig read() {
-		return ConfigUtils.readConfig(CODEC, CONFIG_FILE, LOGGER);
 	}
 
 	public void saveAsync() {

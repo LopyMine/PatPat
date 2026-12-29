@@ -13,6 +13,7 @@ import net.lopymine.patpat.PatPat;
 import net.lopymine.patpat.entrypoint.loader.client.IClientModLoader.ClientPacketRegister.PatPatClientPacketHandler;
 import net.lopymine.patpat.entrypoint.loader.server.IServerModLoader;
 import net.lopymine.patpat.packet.*;
+import net.lopymine.patpat.server.command.PatPatServerCommandManager;
 import net.lopymine.patpat.utils.*;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.Identifier;
@@ -141,21 +142,21 @@ public class ForgeServerModLoader implements IServerModLoader {
 	}
 
 	@Override
-	public void registerPermission(String name) {
-		String permission = name.startsWith(PatPat.MOD_ID) ? name.replaceFirst(PatPat.MOD_ID + "\\.", "") : name;
-		if (permission.isEmpty()) {
+	public void registerPermission(String permission) {
+		if (permission == null || permission.isBlank()) {
+			PatPatServerCommandManager.LOGGER.error("Permission is null or blank");
 			return;
 		}
-
-		String permissionId = "%s.%s".formatted(PatPat.MOD_ID, permission);
+		String permissionId = getPermissionId(permission);
 		//? if >=1.18 {
 		if (this.permissionNodes.get(permissionId) != null) {
 			return;
 		}
 
+		String[] parts = permissionId.split("\\.", 2);
 		PermissionNode<Boolean> node = new PermissionNode<>(
-				PatPat.MOD_ID,
-				permission,
+				parts[0],
+				parts[1],
 				PermissionTypes.BOOLEAN,
 				(serverPlayer, uuid, something) ->
 						serverPlayer != null && serverPlayer.hasPermissions(2)
@@ -168,24 +169,37 @@ public class ForgeServerModLoader implements IServerModLoader {
 			return;
 		}
 
-		PermissionAPI.registerNode(permissionId, DefaultPermissionLevel.OP, permission);
+		PermissionAPI.registerNode(permissionId, DefaultPermissionLevel.OP, permissionId);
 		^///?}
 	}
 
 	@Override
 	public boolean hasPermission(ServerPlayer player, String permission) {
+		if (player == null) {
+			return false;
+		}
+		if (!this.isPermissionRegistered(permission)) {
+			return player.hasPermissions(2);
+		}
 		//? if >=1.18 {
-		PermissionNode<Boolean> node = this.permissionNodes.get(permission);
-		if (node == null) {
-			return false;
-		}
-		return PermissionAPI.getPermission(player, node);
+		return PermissionAPI.getPermission(player, this.permissionNodes.get(getPermissionId(permission)));
 		//?} else {
-		/^if (!this.permissionNodes.contains(permission)) {
-			return false;
-		}
-		return PermissionAPI.hasPermission(player, permission);
+		/^return PermissionAPI.hasPermission(player, getPermissionId(permission));
 		^///?}
+	}
+
+	@Override
+	public boolean isPermissionRegistered(String permission) {
+		//? if >=1.18 {
+		return this.permissionNodes.containsKey(getPermissionId(permission));
+		//?} else {
+		/^return this.permissionNodes.contains(getPermissionId(permission));
+		^///?}
+	}
+
+	private static String getPermissionId(String permission) {
+		String id = permission.toLowerCase(Locale.ROOT);
+		return id.contains(".") ? id : "%s.%s".formatted(PatPat.MOD_ID, id);
 	}
 
 	@Override
@@ -197,16 +211,16 @@ public class ForgeServerModLoader implements IServerModLoader {
 		UUID uuid = profile.getId();
 		return CompletableFuture.supplyAsync(() -> {
 			//? if >=1.18 {
-			PermissionNode<Boolean> node = this.permissionNodes.get(permission);
+			PermissionNode<Boolean> node = this.permissionNodes.get(getPermissionId(permission));
 			if (node == null) {
 				return false;
 			}
 			return PermissionAPI.getOfflinePermission(uuid, node);
 			//?} else {
-			/^if (!this.permissionNodes.contains(permission)) {
+			/^if (!this.permissionNodes.contains(getPermissionId(permission))) {
 				return false;
 			}
-			return PermissionAPI.hasPermission(profile, permission, null);
+			return PermissionAPI.hasPermission(profile, getPermissionId(permission), null);
 			^///?}
 		});
 	}

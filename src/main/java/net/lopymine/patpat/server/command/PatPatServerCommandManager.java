@@ -48,7 +48,7 @@ public class PatPatServerCommandManager {
 
 	public static Predicate<CommandSourceStack> permission(String permission) {
 		String id = "%s.command.%s".formatted(PatPat.MOD_ID, permission);
-		ServerMultiLoader.getInstance().registerPermission("command." + permission);
+		ServerMultiLoader.getInstance().registerPermission(id);
 		return (context) -> context.hasPatPatPermission(id);
 	}
 }

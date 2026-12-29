@@ -12,6 +12,7 @@ import net.lopymine.patpat.entrypoint.impl.neoforge.NeoForgeCommonEntrypoint;
 import net.lopymine.patpat.entrypoint.loader.client.IClientModLoader.ClientPacketRegister.PatPatClientPacketHandler;
 import net.lopymine.patpat.entrypoint.loader.server.IServerModLoader;
 import net.lopymine.patpat.packet.*;
+import net.lopymine.patpat.server.command.PatPatServerCommandManager;
 import net.lopymine.patpat.utils.*;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.Identifier;
@@ -243,27 +244,22 @@ public class NeoForgeServerModLoader implements IServerModLoader {
 	}
 
 	@Override
-	public void registerPermission(String name) {
-		String permission = name.startsWith(PatPat.MOD_ID) ? name.replaceFirst(PatPat.MOD_ID + "\\.", "") : name;
-		if (permission.isEmpty()) {
+	public void registerPermission(String permission) {
+		if (permission == null || permission.isBlank()) {
+			PatPatServerCommandManager.LOGGER.error("Permission is null or blank");
 			return;
 		}
-
-		String permissionId = "%s.%s".formatted(PatPat.MOD_ID, permission);
+		String permissionId = getPermissionId(permission);
 		if (this.permissionNodes.get(permissionId) != null) {
 			return;
 		}
 
+		String[] parts = permissionId.split("\\.", 2);
 		PermissionNode<Boolean> node = new PermissionNode<>(
-				PatPat.MOD_ID,
-				permission,
+				parts[0],
+				parts[1],
 				PermissionTypes.BOOLEAN,
-				(serverPlayer, uuid, something) -> serverPlayer != null &&
-						//? if >=1.21.11 {
-						serverPlayer.permissions().hasPermission(new HasCommandLevel(PermissionLevel.GAMEMASTERS))
-						//?} else {
-						/^serverPlayer.hasPermissions(2)
-						^///?}
+				(serverPlayer, uuid, something) -> serverPlayer != null && isOperator(serverPlayer)
 		);
 
 		this.permissionNodes.put(permissionId, node);
@@ -272,11 +268,32 @@ public class NeoForgeServerModLoader implements IServerModLoader {
 
 	@Override
 	public boolean hasPermission(ServerPlayer player, String permission) {
-		PermissionNode<Boolean> node = this.permissionNodes.get(permission);
-		if (node == null) {
+		if (player == null) {
 			return false;
 		}
+		PermissionNode<Boolean> node = this.permissionNodes.get(getPermissionId(permission));
+		if (node == null) {
+			return isOperator(player);
+		}
 		return PermissionAPI.getPermission(player, node);
+	}
+
+	@Override
+	public boolean isPermissionRegistered(String permission) {
+		return this.permissionNodes.containsKey(getPermissionId(permission));
+	}
+
+	private static boolean isOperator(ServerPlayer player) {
+		//? if >=1.21.11 {
+		return player.permissions().hasPermission(new HasCommandLevel(PermissionLevel.GAMEMASTERS));
+		//?} else {
+		/^return player.hasPermissions(2);
+		^///?}
+	}
+
+	private static String getPermissionId(String permission) {
+		String id = permission.toLowerCase(Locale.ROOT);
+		return id.contains(".") ? id : "%s.%s".formatted(PatPat.MOD_ID, id);
 	}
 
 	@Override
@@ -286,7 +303,7 @@ public class NeoForgeServerModLoader implements IServerModLoader {
 			String permission
 	) {
 		return CompletableFuture.supplyAsync(() -> {
-			PermissionNode<Boolean> node = this.permissionNodes.get(permission);
+			PermissionNode<Boolean> node = this.permissionNodes.get(getPermissionId(permission));
 			if (node == null) {
 				return false;
 			}

@@ -1,11 +1,13 @@
 package net.lopymine.patpat.common.config.migrate;
 
-import com.google.gson.Gson;
+import com.google.gson.*;
+import com.google.gson.stream.JsonReader;
 import lombok.*;
 
 import net.lopymine.patpat.common.config.PatPatConfigManager;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import net.lopymine.patpat.logger.PatLogger;
 
@@ -28,9 +30,19 @@ public abstract class AbstractConfigMigrateHandler implements MigrateHandler {
 		this.logger = logger;
 	}
 
-	protected abstract boolean needToMigrateFile();
+	protected abstract boolean needToMigrateFile() throws IOException;
 
-	protected abstract boolean migrateFile();
+	protected abstract boolean migrateFile() throws IOException;
+
+	protected JsonObject readMigrateFile() throws IOException {
+		try (JsonReader reader = new JsonReader(new FileReader(this.getMigrateFile().toFile(), StandardCharsets.UTF_8))) {
+			JsonObject object = GSON.fromJson(reader, JsonObject.class);
+			if (object == null) {
+				throw new JsonParseException("Config is empty");
+			}
+			return object;
+		}
+	}
 
 	protected String getBackupFileName() {
 		return this.getMigrateFileName() + ".bkp";
@@ -46,7 +58,12 @@ public abstract class AbstractConfigMigrateHandler implements MigrateHandler {
 		if (!file.exists()) {
 			return false;
 		}
-		return this.needToMigrateFile();
+		try {
+			return this.needToMigrateFile();
+		} catch (Exception e) {
+			this.getLogger().error("Failed to read \"%s\" to check migration from version %s, skipping it".formatted(this.getMigrateFileName(), this.getMigrateVersion()), e);
+			return false;
+		}
 	}
 
 	@Override
@@ -58,7 +75,12 @@ public abstract class AbstractConfigMigrateHandler implements MigrateHandler {
 		if (!this.createBackup()) {
 			return false;
 		}
-		return this.migrateFile();
+		try {
+			return this.migrateFile();
+		} catch (Exception e) {
+			this.getLogger().error("Failed to migrate \"%s\" from version %s".formatted(this.getMigrateFileName(), this.getMigrateVersion()), e);
+			return false;
+		}
 	}
 
 	protected boolean createBackup() {

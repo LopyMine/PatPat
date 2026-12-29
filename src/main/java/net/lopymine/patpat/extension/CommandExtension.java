@@ -11,6 +11,11 @@ import net.minecraft.network.chat.Component;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.server.level.ServerPlayer;
 
+//? if >=1.21.11 {
+import net.minecraft.server.permissions.*;
+import net.minecraft.server.permissions.Permission.HasCommandLevel;
+//?}
+
 public class CommandExtension {
 
 	private CommandExtension() {
@@ -34,14 +39,19 @@ public class CommandExtension {
 	}
 
 	public static boolean hasPatPatPermission(CommandSourceStack context, String permission) {
-		return ServerMultiLoader.getInstance().hasPermission(
-				//? if >=1.19 {
-				context.getPlayer(),
-				//?} else {
-				/*context.getEntity() instanceof ServerPlayer player ? player : null,
-				 *///?}
-				permission
-		);
+		//? if >=1.19 {
+		ServerPlayer player = context.getPlayer();
+		//?} else {
+		/*ServerPlayer player = context.getEntity() instanceof ServerPlayer serverPlayer ? serverPlayer : null;
+		*///?}
+		if (player == null) {
+			//? if >=1.21.11 {
+			return context.permissions().hasPermission(new HasCommandLevel(PermissionLevel.GAMEMASTERS));
+			//?} else {
+			/*return context.hasPermission(2);
+			*///?}
+		}
+		return ServerMultiLoader.getInstance().hasPermission(player, permission);
 	}
 
 }

@@ -10,6 +10,7 @@ import net.minecraft.world.phys.*;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+import net.lopymine.patpat.client.manager.PatPatClientManager;
 import net.lopymine.patpat.extension.EntityExtension;
 
 import java.util.function.Predicate;
@@ -28,7 +29,7 @@ public class GameRendererMixin {
 		if (!entity.isMarked()) {
 			return original.call(entity, vec3, vec32, aABB, predicate, d);
 		}
-		return original.call(entity, vec3, vec32, aABB, EntitySelector.NO_SPECTATORS, d);
+		return original.call(entity, vec3, vec32, aABB, (Predicate<Entity>) PatPatClientManager::canTarget, d);
 	}
 }
 *///?}

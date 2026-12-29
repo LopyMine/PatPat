@@ -47,6 +47,7 @@
 
 		"EntityMixin",
 		"EnderDragonRendererMixin",
+		"ProjectileUtilMixin",
 		"MultiPlayerGameModeMixin",
 
 		"tests.WindowMixin",
@@ -55,6 +56,9 @@
 		"tests.MouseHandlerMixin",
 		"tests.MouseHandlerInvoker",
 		"tests.AbstractSelectionListInvoker",
+		//? if fabric && >=1.21.6 && <1.21.9 {
+		/*"GuiRendererMixin",
+		*///?}
 		"KeyMappingAccessor"
 	],
 	"injectors": {

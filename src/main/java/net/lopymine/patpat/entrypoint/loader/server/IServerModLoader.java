@@ -41,6 +41,10 @@ public interface IServerModLoader {
 
 	void registerPermission(String permission);
 
+	default boolean isPermissionRegistered(String permission) {
+		return true;
+	}
+
 	interface ServerPacketRegister {
 
 		<P extends BasePatPatPacket<P>> void register(PatPatPacketType<P> type, PacketRegistrationSide registrationSide, PatPatServerPacketHandler<P> handler);

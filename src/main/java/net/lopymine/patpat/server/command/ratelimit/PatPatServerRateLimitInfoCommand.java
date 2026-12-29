@@ -24,7 +24,7 @@ import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.level.ServerPlayer;
 
 import static net.minecraft.commands.Commands.argument;
-import static net.lopymine.patpat.server.command.PatPatServerCommandManager.permission;
+import static net.lopymine.patpat.server.command.PatPatServerCommandManager.*;
 import static net.minecraft.commands.Commands.literal;
 
 @ExtensionMethod({CommandExtension.class, PlayerExtension.class, GameProfileExtension.class})
@@ -39,9 +39,9 @@ public class PatPatServerRateLimitInfoCommand {
 	public static LiteralArgumentBuilder<CommandSourceStack> get() {
 		return literal("info")
 				.requires(permission("ratelimit.info"))
-				.executes(PatPatServerRateLimitInfoCommand::info)
+				.executes(checked("ratelimit.info", PatPatServerRateLimitInfoCommand::info))
 				.then(argument(PROFILE_KEY, GameProfileArgument.gameProfile())
-						.executes(PatPatServerRateLimitInfoCommand::infoWithUser)
+						.executes(checked("ratelimit.info", PatPatServerRateLimitInfoCommand::infoWithUser))
 				);
 	}
 

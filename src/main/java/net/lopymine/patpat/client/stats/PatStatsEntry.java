@@ -34,6 +34,10 @@ public record PatStatsEntry(String id, @Nullable EntityType<?> type, String name
 		return this.type == EntityTypes.PLAYER;
 	}
 
+	public boolean isMannequin() {
+		return this.type == EntityTypes.MANNEQUIN;
+	}
+
 	public boolean isPatted() {
 		return this.pats > 0;
 	}

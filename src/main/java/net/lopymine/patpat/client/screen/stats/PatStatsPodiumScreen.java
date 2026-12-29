@@ -14,7 +14,6 @@ import org.jetbrains.annotations.Nullable;
 public class PatStatsPodiumScreen extends AbstractPatStatsScreen {
 
 	private int scroll;
-	private long lastAutoPat;
 
 	public PatStatsPodiumScreen(@Nullable Screen parent) {
 		super(PatTranslation.text("stats.podium.title"), parent);
@@ -43,7 +42,6 @@ public class PatStatsPodiumScreen extends AbstractPatStatsScreen {
 		this.renderPedestal(graphics, 0, centerX - pedestalWidth / 2, stageTop, stageBottom, pedestalWidth, maxPedestalHeight, 0xFFFFC83D, 400, mouseX, mouseY);
 		this.renderOthers(graphics, stageBottom + 5, mouseX, mouseY);
 		this.renderConfetti(graphics);
-		this.patRandomWinner();
 	}
 
 	private String getSubtitle() {
@@ -137,16 +135,6 @@ public class PatStatsPodiumScreen extends AbstractPatStatsScreen {
 			boolean flipped = (time / 150 + i) % 2 == 0;
 			graphics.fill(x, y, x + (flipped ? 3 : 2), y + (flipped ? 2 : 3), colors[i % colors.length]);
 		}
-	}
-
-	private void patRandomWinner() {
-		int winners = Math.min(3, this.stats.entries().size());
-		if (winners == 0 || this.getElapsedTime() < 1_200 || this.getElapsedTime() - this.lastAutoPat < 2_500) {
-			return;
-		}
-		int winner = this.lastAutoPat == 0 ? 0 : (int) (Math.random() * winners);
-		this.lastAutoPat = this.getElapsedTime();
-		this.getMob(this.stats.entries().get(winner)).pat(false);
 	}
 
 	@Override

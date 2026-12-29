@@ -17,7 +17,7 @@ import java.util.*;
 import net.minecraft.server.players.NameAndId;
 
 import static net.minecraft.commands.Commands.argument;
-import static net.lopymine.patpat.server.command.PatPatServerCommandManager.permission;
+import static net.lopymine.patpat.server.command.PatPatServerCommandManager.*;
 import static net.minecraft.commands.Commands.literal;
 
 @ExtensionMethod({TextExtension.class, CommandExtension.class})
@@ -33,14 +33,14 @@ public class PatPatServerListChangeCommand {
 		return literal("remove")
 				.requires(permission("list.remove"))
 				.then(argument(PROFILE_KEY, GameProfileArgument.gameProfile())
-						.executes(PatPatServerListChangeCommand::remove));
+						.executes(checked("list.remove", PatPatServerListChangeCommand::remove)));
 	}
 
 	public static LiteralArgumentBuilder<CommandSourceStack> getAdd() {
 		return literal("add")
 				.requires(permission("list.add"))
 				.then(argument(PROFILE_KEY, GameProfileArgument.gameProfile())
-						.executes(PatPatServerListChangeCommand::add));
+						.executes(checked("list.add", PatPatServerListChangeCommand::add)));
 	}
 
 	private static int remove(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

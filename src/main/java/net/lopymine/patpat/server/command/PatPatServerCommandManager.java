@@ -1,5 +1,6 @@
 package net.lopymine.patpat.server.command;
 
+import com.mojang.brigadier.Command;
 import java.util.function.Predicate;
 import lombok.experimental.ExtensionMethod;
 
@@ -50,5 +51,9 @@ public class PatPatServerCommandManager {
 		permission = PatPat.MOD_ID + ".command." + permission;
 		ServerMultiLoader.getInstance().registerPermission(permission);
 		return ServerMultiLoader.getInstance().hasPermission(permission);
+	}
+
+	public static Command<CommandSourceStack> checked(String permission, Command<CommandSourceStack> command) {
+		return ServerMultiLoader.getInstance().withPermission(PatPat.MOD_ID + ".command." + permission, command);
 	}
 }

@@ -1,13 +1,12 @@
 package net.lopymine.patpat.client.config.migrate;
 
 import com.google.gson.*;
-import com.google.gson.stream.JsonReader;
 import java.io.*;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import net.lopymine.patpat.client.PatPatClient;
 import net.lopymine.patpat.common.Version;
 import net.lopymine.patpat.common.config.migrate.AbstractConfigMigrateHandler;
+import net.lopymine.patpat.utils.ConfigUtils;
 
 public class PatPatClientConfigMigrateVersion101 extends AbstractConfigMigrateHandler {
 
@@ -143,11 +142,8 @@ public class PatPatClientConfigMigrateVersion101 extends AbstractConfigMigrateHa
 	}
 
 	@Override
-	public boolean needToMigrateFile() {
+	public boolean needToMigrateFile() throws IOException {
 		JsonObject object = this.readMigrateFile();
-		if (object == null) {
-			return false;
-		}
 		JsonObject combination = getPatCombination(object);
 		if (combination == null) {
 			return false;
@@ -156,30 +152,17 @@ public class PatPatClientConfigMigrateVersion101 extends AbstractConfigMigrateHa
 	}
 
 	@Override
-	public boolean migrateFile() {
+	public boolean migrateFile() throws IOException {
 		JsonObject object = this.readMigrateFile();
-		if (object == null) {
-			return false;
-		}
-
 		this.migrateFields(object);
 
-		try (FileWriter writer = new FileWriter(this.getMigrateFile().toFile(), StandardCharsets.UTF_8)) {
-			writer.write(PRETTY_GSON.toJson(object));
+		try {
+			ConfigUtils.write(this.getMigrateFile().toFile(), PRETTY_GSON.toJson(object));
 			return true;
 		} catch (IOException e) {
 			getLogger().error("[MigrateVersion101] Failed to save migrated file", e);
 		}
 		return false;
-	}
-
-	private JsonObject readMigrateFile() {
-		try (JsonReader reader = new JsonReader(new FileReader(this.getMigrateFile().toFile(), StandardCharsets.UTF_8))) {
-			return GSON.fromJson(reader, JsonObject.class);
-		} catch (IOException e) {
-			getLogger().error("[MigrateVersion101] Failed to read file for migrate", e);
-		}
-		return null;
 	}
 
 	private void migrateFields(JsonObject object) {

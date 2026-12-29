@@ -44,7 +44,10 @@ public class PatPatClientManager {
 	}
 
 	public static void tickEntities() {
-		PAT_ENTITIES.forEach((uuid, patEntity) -> patEntity.tick());
+		PAT_ENTITIES.values().removeIf((patEntity) -> {
+			patEntity.tick();
+			return PatPatClientManager.expired(patEntity, 0.0F);
+		});
 	}
 
 	public static void removePatEntity(@NotNull LivingEntity entity) {
@@ -150,6 +153,10 @@ public class PatPatClientManager {
 			return false;
 		}
 		return getPatEntityFromHitResult() != null;
+	}
+
+	public static boolean canTarget(Entity entity) {
+		return EntitySelector.NO_SPECTATORS.test(entity) && (entity instanceof LivingEntity || entity.isPickable());
 	}
 
 	@Nullable

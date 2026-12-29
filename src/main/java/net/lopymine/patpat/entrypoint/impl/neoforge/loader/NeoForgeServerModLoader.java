@@ -33,8 +33,12 @@ import net.neoforged.neoforge.server.permission.nodes.PermissionTypes;
 import net.neoforged.neoforge.server.permission.events.PermissionGatherEvent.Nodes;
 
 //? if >=26.4 {
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
+import net.neoforged.neoforge.server.permission.handler.DefaultPermissionHandler;
 //?}
 
 //? if >=1.21.10 {
@@ -144,35 +148,20 @@ public class NeoForgeServerModLoader implements IServerModLoader {
 			PatPatServerCommandManager.LOGGER.error("Permission is null or blank");
 			return;
 		}
-		permission = permission.toLowerCase(Locale.ROOT);
-		if (this.permissionNodes.get(permission) != null) {
+		String permissionId = getPermissionId(permission);
+		if (this.permissionNodes.get(permissionId) != null) {
 			return;
 		}
 
-		String[] perm = permission.split("\\.", 2);
-		String modID, nodeName;
-		if (perm.length == 1) {
-			permission = PatPat.MOD_ID + "." + permission;
-			modID = PatPat.MOD_ID;
-			nodeName = perm[0];
-		} else {
-			modID = perm[0];
-			nodeName = perm[1];
-		}
-
+		String[] parts = permissionId.split("\\.", 2);
 		PermissionNode<Boolean> node = new PermissionNode<>(
-				modID,
-				nodeName,
+				parts[0],
+				parts[1],
 				PermissionTypes.BOOLEAN,
-				(serverPlayer, uuid, something) -> serverPlayer != null &&
-						//? if >=1.21.10 {
-						serverPlayer.permissions().hasPermission(new HasCommandLevel(PermissionLevel.GAMEMASTERS))
-				//?} else {
-				/^serverPlayer.hasPermissions(PermissionLevel.GAMEMASTERS)
-				 ^///?}
+				(serverPlayer, uuid, something) -> serverPlayer != null && isOperator(serverPlayer)
 		);
 
-		this.permissionNodes.put(permission, node);
+		this.permissionNodes.put(permissionId, node);
 		this.registrationNodes.add(node);
 	}
 
@@ -181,26 +170,72 @@ public class NeoForgeServerModLoader implements IServerModLoader {
 		if (player == null) {
 			return false;
 		}
-		PermissionNode<Boolean> node = this.permissionNodes.get(permission.toLowerCase(Locale.ROOT));
+		PermissionNode<Boolean> node = this.permissionNodes.get(getPermissionId(permission));
 		if (node == null) {
-			return false;
+			return isOperator(player);
 		}
 		return PermissionAPI.getPermission(player, node);
+	}
+
+	private static String getPermissionId(String permission) {
+		String id = permission.toLowerCase(Locale.ROOT);
+		return id.contains(".") ? id : "%s.%s".formatted(PatPat.MOD_ID, id);
+	}
+
+	private static boolean isOperator(ServerPlayer player) {
+		//? if >=1.21.10 {
+		return player.permissions().hasPermission(new HasCommandLevel(PermissionLevel.GAMEMASTERS));
+		//?} else {
+		/^return player.hasPermissions(PermissionLevel.GAMEMASTERS);
+		^///?}
+	}
+
+	@Override
+	public boolean isPermissionRegistered(String permission) {
+		return this.permissionNodes.containsKey(getPermissionId(permission));
 	}
 
 	@Override
 	public Predicate<CommandSourceStack> hasPermission(String permission) {
 		//? if >=26.4 {
-		return Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS);
+		return Commands.hasPermission(new CommandPermissionCheck());
 		//?} else {
         /^return context -> {
             ServerPlayer player = context.getPlayer();
             return player != null
-                    ? this.hasPermission(player, permission.toLowerCase(Locale.ROOT))
+                    ? this.hasPermission(player, permission)
                     : context.permissions().hasPermission(new HasCommandLevel(PermissionLevel.GAMEMASTERS));
         };
         ^///?}
 	}
+
+	//? if >=26.4 {
+	@Override
+	public Command<CommandSourceStack> withPermission(String permission, Command<CommandSourceStack> command) {
+		return context -> {
+			ServerPlayer player = context.getSource().getPlayer();
+			if (player != null && !this.hasPermission(player, permission)) {
+				throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().create();
+			}
+			return command.run(context);
+		};
+	}
+
+	private record CommandPermissionCheck() implements PermissionCheck {
+
+		@Override
+		public boolean check(PermissionSet permissions) {
+			return CommandPermissionLevels.LEVEL_GAMEMASTERS.check(permissions)
+					|| !DefaultPermissionHandler.IDENTIFIER.equals(PermissionAPI.getActivePermissionHandler());
+		}
+
+		@Override
+		public MapCodec<CommandPermissionCheck> codec() {
+			return MapCodec.unit(this);
+		}
+
+	}
+	//?}
 
 	@Override
 	public CompletableFuture<Boolean> hasOfflinePermission(
@@ -209,7 +244,7 @@ public class NeoForgeServerModLoader implements IServerModLoader {
 			String permission
 	) {
 		return CompletableFuture.supplyAsync(() -> {
-			PermissionNode<Boolean> node = this.permissionNodes.get(permission.toLowerCase(Locale.ROOT));
+			PermissionNode<Boolean> node = this.permissionNodes.get(getPermissionId(permission));
 			if (node == null) {
 				return false;
 			}

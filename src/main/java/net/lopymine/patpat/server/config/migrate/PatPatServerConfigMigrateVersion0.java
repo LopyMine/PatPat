@@ -1,7 +1,6 @@
 package net.lopymine.patpat.server.config.migrate;
 
 import com.google.gson.*;
-import com.google.gson.stream.JsonReader;
 import lombok.Setter;
 
 import net.lopymine.patpat.*;
@@ -28,14 +27,8 @@ public class PatPatServerConfigMigrateVersion0 extends AbstractConfigMigrateHand
 	}
 
 	@Override
-	public boolean needToMigrateFile() {
-		try {
-			File migrateFile = this.getMigrateFile().toFile();
-			JsonObject object = GSON.fromJson(new JsonReader(new FileReader(migrateFile)), JsonObject.class);
-			return !object.has("version");
-		} catch (FileNotFoundException e) {
-			throw new RuntimeException(e);
-		}
+	public boolean needToMigrateFile() throws IOException {
+		return !this.readMigrateFile().has("version");
 	}
 
 	@Override

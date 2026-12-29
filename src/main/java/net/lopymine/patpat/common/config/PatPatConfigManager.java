@@ -12,6 +12,7 @@ import net.lopymine.patpat.server.config.list.PatPatServerPlayerListConfig;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.function.Consumer;
 
 public class PatPatConfigManager {
 
@@ -31,9 +32,13 @@ public class PatPatConfigManager {
 	}
 
 	public static void reloadServer() {
+		reloadServer((backup) -> {});
+	}
+
+	public static void reloadServer(Consumer<String> brokenConfigListener) {
 		PatPatServerConfigMigrateManager.getInstance().migrate();
 		PatPatServerPlayerListConfig.getInstance().reload();
-		PatPatServerConfig config = PatPatServerConfig.reload();
+		PatPatServerConfig config = PatPatServerConfig.reload(brokenConfigListener);
 		PatPat.LOGGER.setDebugMode(config.isDebugModeEnabled());
 	}
 

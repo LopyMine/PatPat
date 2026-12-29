@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 
 import static net.lopymine.patpat.server.command.ratelimit.set.PatPatServerRateLimitSetCommand.VALUE_KEY;
 import static net.minecraft.commands.Commands.argument;
-import static net.lopymine.patpat.server.command.PatPatServerCommandManager.permission;
+import static net.lopymine.patpat.server.command.PatPatServerCommandManager.*;
 import static net.minecraft.commands.Commands.literal;
 
 @ExtensionMethod(CommandExtension.class)
@@ -30,7 +30,7 @@ public class PatPatServerRateLimitIncrementCommand {
 		return literal("increment")
 				.requires(permission("ratelimit.set.increment"))
 				.then(argument(VALUE_KEY, IntegerArgument.integer(1))
-						.executes(PatPatServerRateLimitIncrementCommand::set));
+						.executes(checked("ratelimit.set.increment", PatPatServerRateLimitIncrementCommand::set)));
 	}
 
 	public static int set(CommandContext<CommandSourceStack> context) {

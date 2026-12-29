@@ -15,7 +15,7 @@ import net.minecraft.world.entity.*;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.*;
 
 @Mixin(EntityRenderer.class)
 public class EntityRendererMixin {
@@ -64,8 +64,19 @@ public class EntityRendererMixin {
 
 	@Inject(at = @At(value = "RETURN"), method = "createRenderState(Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;")
 	private void getAndUpdateRenderState(Entity entity, float tickDelta, CallbackInfoReturnable<EntityRenderState> cir) {
-		((EntityRenderStateWithParent) cir.getReturnValue()).patPat$setTickDelta(tickDelta);
-		((EntityRenderStateWithParent) cir.getReturnValue()).patPat$setEntity(entity);
-		((EntityRenderStateWithParent) cir.getReturnValue()).patPat$setSquish(1F);
+		this.updateRenderState(entity, cir.getReturnValue(), tickDelta);
+	}
+
+	@Inject(at = @At(value = "HEAD"), method = "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V")
+	private void updateExtractedRenderState(Entity entity, EntityRenderState state, float tickDelta, CallbackInfo ci) {
+		this.updateRenderState(entity, state, tickDelta);
+	}
+
+	@Unique
+	private void updateRenderState(Entity entity, EntityRenderState state, float tickDelta) {
+		EntityRenderStateWithParent stateWithParent = (EntityRenderStateWithParent) state;
+		stateWithParent.patPat$setTickDelta(tickDelta);
+		stateWithParent.patPat$setEntity(entity);
+		stateWithParent.patPat$setSquish(1F);
 	}
 }

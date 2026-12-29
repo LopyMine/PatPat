@@ -46,6 +46,7 @@ public class PatStatsMob {
 				return null;
 			}
 			livingEntity.setId(-1);
+			resetRotation(livingEntity);
 			return livingEntity;
 		} catch (Exception e) {
 			PatPatClient.LOGGER.warn("Failed to create {} for stats screen:", entry.id(), e);
@@ -53,10 +54,24 @@ public class PatStatsMob {
 		}
 	}
 
+	private static void resetRotation(LivingEntity entity) {
+		float rotation = 180F;
+		entity.setYRot(rotation);
+		entity.yRotO     = rotation;
+		entity.yBodyRot  = rotation;
+		entity.yBodyRotO = rotation;
+		entity.yHeadRot  = rotation;
+		entity.yHeadRotO = rotation;
+	}
+
 	public static void renderIcon(GuiGraphicsExtractor graphics, PatStatsEntry entry, int x, int y, int width, int height, int color) {
 		if (entry.isPlayer() && width == height) {
 			Minecraft minecraft = Minecraft.getInstance();
 			PlayerFaceExtractor.extractRenderState(graphics, minecraft.player == null ? DefaultPlayerSkin.get(minecraft.getGameProfile()) : minecraft.player.getSkin(), x, y, width, color);
+			return;
+		}
+		if (entry.isMannequin() && width == height) {
+			PlayerFaceExtractor.extractRenderState(graphics, DefaultPlayerSkin.getDefaultSkin(), x, y, width, color);
 			return;
 		}
 		if (entry.icon() != null) {
@@ -66,11 +81,11 @@ public class PatStatsMob {
 		GuiUtils.drawTexture(graphics, CustomAnimationSettingsConfig.DEFAULT_PATPAT_ANIMATION.getTexture(), x, y, 0F, 0F, width, height, 112, 112, 560, 112, color);
 	}
 
-	public void pat(boolean withSound) {
+	public void pat() {
 		this.patTime = Util.getMillis();
 		PatPatClientConfig config = PatPatClientConfig.getInstance();
 		SoundConfig sound = this.animation.getSoundConfig();
-		if (!withSound || sound == null || !config.getSoundsConfig().isSoundsEnabled()) {
+		if (sound == null || !config.getSoundsConfig().isSoundsEnabled()) {
 			return;
 		}
 		float pitch = Mth.lerp((float) Math.random(), sound.minPitch(), sound.maxPitch());
@@ -119,11 +134,12 @@ public class PatStatsMob {
 	private int renderEntity(GuiGraphicsExtractor graphics, LivingEntity entity, int x1, int y1, int x2, int y2, int maxHeight, int mouseX, int mouseY, float progress) {
 		Minecraft minecraft = Minecraft.getInstance();
 		long millis = Util.getMillis();
-		if (entity != minecraft.player) {
+		boolean fake = entity != minecraft.player;
+		if (fake) {
 			entity.tickCount = (int) (millis / 50L % 72_000L);
 		}
 
-		EntityRenderState state = minecraft.getEntityRenderDispatcher().extractEntity(entity, millis % 50L / 50F);
+		EntityRenderState state = minecraft.getEntityRenderDispatcher().extractEntity(entity, fake ? millis % 50L / 50F : 1F);
 		float xAngle = (float) Math.atan(((x1 + x2) / 2F - mouseX) / 40F);
 		float yAngle = (float) Math.atan(((y1 + y2) / 2F - mouseY) / 40F);
 		if (state instanceof LivingEntityRenderState livingState) {

@@ -1,5 +1,6 @@
 package net.lopymine.patpat.entrypoint.loader.server;
 
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -32,6 +33,10 @@ public interface IServerModLoader {
 		return context -> this.hasPermission(context.getPlayer(), permission);
 	}
 
+	default Command<CommandSourceStack> withPermission(String permission, Command<CommandSourceStack> command) {
+		return command;
+	}
+
 	CompletableFuture<Boolean> hasOfflinePermission(
 			NameAndId  profile,
 			MinecraftServer server,
@@ -39,6 +44,10 @@ public interface IServerModLoader {
 	);
 
 	void registerPermission(String permission);
+
+	default boolean isPermissionRegistered(String permission) {
+		return true;
+	}
 
 	interface ServerPacketRegister {
 

@@ -169,7 +169,7 @@ public class PatStatsAlbumScreen extends AbstractPatStatsScreen {
 		}
 		this.selected = entry;
 		if (entry.isPatted()) {
-			this.getMob(entry).pat(true);
+			this.getMob(entry).pat();
 		}
 		return true;
 	}

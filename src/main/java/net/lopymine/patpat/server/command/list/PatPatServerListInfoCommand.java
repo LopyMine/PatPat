@@ -14,7 +14,7 @@ import net.lopymine.patpat.server.config.list.PatPatServerPlayerListConfig;
 
 import java.util.*;
 
-import static net.lopymine.patpat.server.command.PatPatServerCommandManager.permission;
+import static net.lopymine.patpat.server.command.PatPatServerCommandManager.*;
 import static net.minecraft.commands.Commands.literal;
 
 
@@ -28,7 +28,7 @@ public class PatPatServerListInfoCommand {
 	public static LiteralArgumentBuilder<CommandSourceStack> get() {
 		return literal("info")
 				.requires(permission("list.info"))
-				.executes(PatPatServerListInfoCommand::onInfo);
+				.executes(checked("list.info", PatPatServerListInfoCommand::onInfo));
 	}
 
 	private static int onInfo(CommandContext<CommandSourceStack> context) {

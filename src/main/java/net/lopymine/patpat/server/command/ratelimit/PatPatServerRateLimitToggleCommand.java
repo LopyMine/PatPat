@@ -15,7 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.*;
 
-import static net.lopymine.patpat.server.command.PatPatServerCommandManager.permission;
+import static net.lopymine.patpat.server.command.PatPatServerCommandManager.*;
 import static net.minecraft.commands.Commands.literal;
 
 @ExtensionMethod(CommandExtension.class)
@@ -28,13 +28,13 @@ public class PatPatServerRateLimitToggleCommand {
 	public static LiteralArgumentBuilder<CommandSourceStack> getEnable() {
 		return literal("enable")
 				.requires(permission("ratelimit.toggle"))
-				.executes(PatPatServerRateLimitToggleCommand::enable);
+				.executes(checked("ratelimit.toggle", PatPatServerRateLimitToggleCommand::enable));
 	}
 
 	public static LiteralArgumentBuilder<CommandSourceStack> getDisable() {
 		return literal("disable")
 				.requires(permission("ratelimit.toggle"))
-				.executes(PatPatServerRateLimitToggleCommand::disable);
+				.executes(checked("ratelimit.toggle", PatPatServerRateLimitToggleCommand::disable));
 	}
 
 	public static int enable(CommandContext<CommandSourceStack> context) {

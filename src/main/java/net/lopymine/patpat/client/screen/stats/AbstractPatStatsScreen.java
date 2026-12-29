@@ -81,7 +81,7 @@ public abstract class AbstractPatStatsScreen extends Screen {
 		if (mob == null) {
 			return false;
 		}
-		mob.pat(true);
+		mob.pat();
 		return true;
 	}
 

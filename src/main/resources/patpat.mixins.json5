@@ -27,6 +27,7 @@
 		"FeatureRenderDispatcherMixin",
 		"EntityMixin",
 		"EnderDragonRendererMixin",
+		"ProjectileUtilMixin",
 		"MultiPlayerGameModeMixin",
 		"GuiMixin",
 		"tests.WindowMixin",

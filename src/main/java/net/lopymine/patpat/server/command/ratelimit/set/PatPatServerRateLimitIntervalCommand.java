@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component;
 
 import static net.lopymine.patpat.server.command.ratelimit.set.PatPatServerRateLimitSetCommand.VALUE_KEY;
 import static net.minecraft.commands.Commands.argument;
-import static net.lopymine.patpat.server.command.PatPatServerCommandManager.permission;
+import static net.lopymine.patpat.server.command.PatPatServerCommandManager.*;
 import static net.minecraft.commands.Commands.literal;
 
 @ExtensionMethod(CommandExtension.class)
@@ -35,7 +35,7 @@ public class PatPatServerRateLimitIntervalCommand {
 		return literal("interval")
 				.requires(permission("ratelimit.set.interval"))
 				.then(argument(VALUE_KEY, StringArgument.word())
-						.executes(PatPatServerRateLimitIntervalCommand::set));
+						.executes(checked("ratelimit.set.interval", PatPatServerRateLimitIntervalCommand::set)));
 	}
 
 	public static int set(CommandContext<CommandSourceStack> context) {

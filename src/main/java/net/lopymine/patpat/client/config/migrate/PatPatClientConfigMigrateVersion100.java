@@ -1,7 +1,6 @@
 package net.lopymine.patpat.client.config.migrate;
 
 import com.google.gson.*;
-import com.google.gson.stream.JsonReader;
 import java.io.*;
 import lombok.Setter;
 import net.lopymine.patpat.client.PatPatClient;
@@ -24,35 +23,23 @@ public class PatPatClientConfigMigrateVersion100 extends AbstractConfigMigrateHa
 	}
 
 	@Override
-	public boolean needToMigrateFile() {
-		try {
-			File migrateFile = this.getMigrateFile().toFile();
-			JsonObject object = GSON.fromJson(new JsonReader(new FileReader(migrateFile)), JsonObject.class);
-			JsonElement versionElement = object.get("version");
-			if (versionElement == null) {
-				return false;
-			}
-			Version version = Version.of(versionElement.getAsString());
-			return version.is(Version.of(MIGRATE_VERSION));
-		} catch (FileNotFoundException e) {
-			getLogger().error("[MigrateVersion100] Not found file for migrate", e);
+	public boolean needToMigrateFile() throws IOException {
+		JsonObject object = this.readMigrateFile();
+		JsonElement versionElement = object.get("version");
+		if (versionElement == null) {
+			return false;
 		}
-		return false;
+		Version version = Version.of(versionElement.getAsString());
+		return version.is(Version.of(MIGRATE_VERSION));
 	}
 
 
 	@Override
-	public boolean migrateFile() {
-		try {
-			File migrateFile = this.getMigrateFile().toFile();
-			JsonObject object = GSON.fromJson(new JsonReader(new FileReader(migrateFile)), JsonObject.class);
-			PatPatClientConfig clientConfig = this.config == null ? PatPatClientConfig.getInstance() : this.config;
-			this.migrateFields(object, clientConfig);
-			return true;
-		} catch (FileNotFoundException e) {
-			getLogger().error("[MigrateVersion100] Not found file for migrate", e);
-		}
-		return false;
+	public boolean migrateFile() throws IOException {
+		JsonObject object = this.readMigrateFile();
+		PatPatClientConfig clientConfig = this.config == null ? PatPatClientConfig.getInstance() : this.config;
+		this.migrateFields(object, clientConfig);
+		return true;
 	}
 
 	private void migrateFields(JsonObject object, PatPatClientConfig config) {

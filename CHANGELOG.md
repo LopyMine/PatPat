@@ -1,3 +1,13 @@
-- Updated to 26.4 drop
-- Fixed bug where server incorrectly reported the “whoPatted” value
-- Fixed bug with packets on NeoForge
+- Added statistics screen for your pats (open it from the pause menu or mod settings)
+- Added ability to pat mobs and players riding the same vehicle as you
+- Improved config saving, now it will not be corrupted if the game closes unexpectedly
+- Improved "/patpat reload", now it keeps previous settings and warns you if config has errors
+- Fixed game crash on startup when config file is corrupted
+- Fixed server crash with ServerReplay mod on Fabric
+- Fixed LuckPerms permissions for commands on NeoForge 26.4
+- Fixed missing hand and pat animation on GeckoLib mobs
+- Fixed endless patting on mobs from some mods (like Chiikawa)
+- Fixed pat animation on lying mobs (like cats on a bed)
+- Fixed patting the Ender Dragon
+- Fixed compatibility with Amecs mod
+- Fixed changing pat keybinding on NeoForge

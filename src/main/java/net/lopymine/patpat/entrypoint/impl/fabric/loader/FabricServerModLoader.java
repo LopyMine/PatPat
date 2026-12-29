@@ -48,7 +48,7 @@ public class FabricServerModLoader implements IServerModLoader {
 
 	@Override
 	public void registerServerPlayerLogListener(ServerPlayerLogListener consumer) {
-		ServerPlayConnectionEvents.INIT.register((handler, server) -> { ServerPlayer player =  handler.getPlayer() ;
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> { ServerPlayer player =  handler.getPlayer() ;
 			consumer.onLog(true, player);
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { ServerPlayer player =  handler.getPlayer() ;

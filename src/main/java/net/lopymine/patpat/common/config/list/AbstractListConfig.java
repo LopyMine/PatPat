@@ -1,11 +1,11 @@
 package net.lopymine.patpat.common.config.list;
 
 import java.io.*;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import lombok.*;
 import net.lopymine.patpat.logger.PatLogger;
+import net.lopymine.patpat.utils.ConfigUtils;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -55,8 +55,8 @@ public abstract class AbstractListConfig<E> {
 	public void create(File config) {
 		try {
 			if (config.createNewFile()) {
-				try (FileWriter writer = new FileWriter(config, StandardCharsets.UTF_8)) {
-					writer.write(String.join("\n", this.standardValues.stream().map(this::encode).filter(Objects::nonNull).toList()));
+				try {
+					ConfigUtils.write(config, String.join("\n", this.standardValues.stream().map(this::encode).filter(Objects::nonNull).toList()));
 				} catch (IOException e) {
 					this.getLogger().error("Failed to write standard values in config!", e);
 				}
@@ -101,11 +101,11 @@ public abstract class AbstractListConfig<E> {
 	}
 
 	public void save(File config, Collection<String> list) {
-		try (FileWriter writer = new FileWriter(config, StandardCharsets.UTF_8)) {
+		try {
 			String collect = String.join("\n", list);
 			this.getLogger().debug("Saving config with values:");
 			this.getLogger().debug(collect);
-			writer.write(collect);
+			ConfigUtils.write(config, collect);
 		} catch (Exception e) {
 			this.getLogger().error("Failed to save config:", e);
 		}

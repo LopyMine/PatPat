@@ -19,7 +19,7 @@ import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.*;
 
 import static net.minecraft.commands.Commands.argument;
-import static net.lopymine.patpat.server.command.PatPatServerCommandManager.permission;
+import static net.lopymine.patpat.server.command.PatPatServerCommandManager.*;
 import static net.minecraft.commands.Commands.literal;
 
 @ExtensionMethod({TextExtension.class, CommandExtension.class})
@@ -40,7 +40,7 @@ public class PatPatServerListSetModeCommand {
 		                /*((context, builder) -> SuggestionContext.suggest(ListMode.VALUES, builder))
 		                 *///?}
                 )
-                .executes(PatPatServerListSetModeCommand::setListMode));
+                .executes(checked("list.set", PatPatServerListSetModeCommand::setListMode)));
 	}
 
 	public static int setListMode(CommandContext<CommandSourceStack> context) {

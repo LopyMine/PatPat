@@ -4,6 +4,7 @@
 - Improved "/patpat reload", now it keeps previous settings and warns you if config has errors
 - Fixed game crash on startup when config file is corrupted
 - Fixed server crash with ServerReplay mod on Fabric
+- Fixed server sending wrong player as the one who patted
 - Fixed server commands not working from console
 - Fixed custom rate limit bypass permission on Forge and NeoForge
 - Fixed patting inside and near Create contraptions (trains, elevators and others)

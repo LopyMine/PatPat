@@ -96,12 +96,12 @@ public class PatPatServerPacketManager {
 				continue;
 			}
 			LOGGER.debug("Sending pat packet to {} from {}", player.getName().getString(), sender.getName().getString());
-			ServerMultiLoader.getInstance().sendPacketToPlayer(player, getPatPacket(entity, player));
+			ServerMultiLoader.getInstance().sendPacketToPlayer(player, getPatPacket(entity, sender, player));
 		}
 	}
 
-	public static PatPacket<ClientLevel, ?> getPatPacket(Entity pattedEntity, Entity whoPattedEntity) {
-		if (PLAYER_VERSIONS.get(whoPattedEntity.getUUID()).isGreaterOrEqualThan(Version.PACKET_V2_VERSION)) {
+	public static PatPacket<ClientLevel, ?> getPatPacket(Entity pattedEntity, Entity whoPattedEntity, ServerPlayer receiver) {
+		if (PLAYER_VERSIONS.getOrDefault(receiver.getUUID(), Version.PACKET_V1_VERSION).isGreaterOrEqualThan(Version.PACKET_V2_VERSION)) {
 			LOGGER.debug("Getting pat packet... Using V2 version");
 			return new PatEntityS2CPacketV2(pattedEntity, whoPattedEntity);
 		} else {

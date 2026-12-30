@@ -8,11 +8,12 @@ import net.lopymine.patpat.utils.GuiUtils;
 import net.lopymine.patpat.utils.mixin.EntityRenderStateWithParent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.renderer.entity.state.*;
 import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.*;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.player.PlayerSkin;
 import org.jetbrains.annotations.Nullable;
 import org.joml.*;
 import java.lang.Math;
@@ -65,13 +66,13 @@ public class PatStatsMob {
 	}
 
 	public static void renderIcon(GuiGraphicsExtractor graphics, PatStatsEntry entry, int x, int y, int width, int height, int color) {
-		if (entry.isPlayer() && width == height) {
+		if (entry.isPlayer()) {
 			Minecraft minecraft = Minecraft.getInstance();
-			PlayerFaceExtractor.extractRenderState(graphics, minecraft.player == null ? DefaultPlayerSkin.get(minecraft.getGameProfile()) : minecraft.player.getSkin(), x, y, width, color);
+			renderFace(graphics, minecraft.player == null ? DefaultPlayerSkin.get(minecraft.getGameProfile()) : minecraft.player.getSkin(), x, y, width, height, color);
 			return;
 		}
-		if (entry.isMannequin() && width == height) {
-			PlayerFaceExtractor.extractRenderState(graphics, DefaultPlayerSkin.getDefaultSkin(), x, y, width, color);
+		if (entry.isMannequin()) {
+			renderFace(graphics, DefaultPlayerSkin.getDefaultSkin(), x, y, width, height, color);
 			return;
 		}
 		if (entry.icon() != null) {
@@ -79,6 +80,12 @@ public class PatStatsMob {
 			return;
 		}
 		GuiUtils.drawTexture(graphics, CustomAnimationSettingsConfig.DEFAULT_PATPAT_ANIMATION.getTexture(), x, y, 0F, 0F, width, height, 112, 112, 560, 112, color);
+	}
+
+	private static void renderFace(GuiGraphicsExtractor graphics, PlayerSkin skin, int x, int y, int width, int height, int color) {
+		Identifier texture = skin.body().texturePath();
+		GuiUtils.drawTexture(graphics, texture, x, y, 8F, 8F, width, height, 8, 8, 64, 64, color);
+		GuiUtils.drawTexture(graphics, texture, x, y, 40F, 8F, width, height, 8, 8, 64, 64, color);
 	}
 
 	public void pat() {
@@ -126,7 +133,7 @@ public class PatStatsMob {
 
 	private int renderFlat(GuiGraphicsExtractor graphics, int x1, int x2, int bottom, int maxHeight, float progress) {
 		int size = Math.min(48, Math.min(x2 - x1, maxHeight) / 16 * 16);
-		int height = this.entry.isPlayer() ? size : (int) (size * this.getSquish(progress, 1F));
+		int height = (int) (size * this.getSquish(progress, 1F));
 		renderIcon(graphics, this.entry, (x1 + x2 - size) / 2, bottom - height, size, height, -1);
 		return bottom - height;
 	}

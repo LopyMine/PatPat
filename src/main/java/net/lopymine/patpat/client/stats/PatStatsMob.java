@@ -62,7 +62,7 @@ public class PatStatsMob {
 	}
 
 	public static void renderIcon(PatGraphics graphics, PatStatsEntry entry, int x, int y, int width, int height, int color) {
-		if (entry.isPlayer() && width == height) {
+		if (entry.isPlayer()) {
 			renderFace(graphics, getPlayerSkin(Minecraft.getInstance()), x, y, width, height, color);
 			return;
 		}
@@ -139,7 +139,7 @@ public class PatStatsMob {
 
 	private int renderFlat(PatGraphics graphics, int x1, int x2, int bottom, int maxHeight, float progress) {
 		int size = Math.min(48, Math.min(x2 - x1, maxHeight) / 16 * 16);
-		int height = this.entry.isPlayer() ? size : (int) (size * this.getSquish(progress, 1F));
+		int height = (int) (size * this.getSquish(progress, 1F));
 		renderIcon(graphics, this.entry, (x1 + x2 - size) / 2, bottom - height, size, height, -1);
 		return bottom - height;
 	}

@@ -29,11 +29,8 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 
 //? if >=26.3 {
-import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.world.item.component.SwingAnimation;
-//?} else {
-/*import net.minecraft.network.protocol.game.ServerboundSwingPacket;
-*///?}
+//?}
 
 
 @ExtensionMethod(VertexConsumerExtension.class)
@@ -87,13 +84,6 @@ public class PatPatClientRenderer {
 					player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 					//?} else {
 					/*player.swing(InteractionHand.MAIN_HAND, false);
-					*///?}
-				}
-				if (visualConfig.isServerSwingHandEnabled() && !player.isSpectator()) {
-					//? if >=26.3 {
-					player.connection.send(ServerboundPunchPacket.INSTANCE);
-					//?} else {
-					/*player.connection.send(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
 					*///?}
 				}
 

@@ -22,6 +22,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.*;
 import org.jetbrains.annotations.*;
 
+//? if >=26.3 {
+import net.minecraft.network.protocol.game.ServerboundPunchPacket;
+//?} else {
+/*import net.minecraft.network.protocol.game.ServerboundSwingPacket;
+import net.minecraft.world.InteractionHand;
+*///?}
+
 @ExtensionMethod(value = {EntityExtension.class, GameProfileExtension.class})
 public class PatPatClientManager {
 
@@ -138,10 +145,24 @@ public class PatPatClientManager {
 		}
 
 		PatPatClientRenderer.registerClientPacket(new PacketPat(pattedEntity, PlayerConfig.currentSession(), player, false));
+		sendServerSwing(config, player);
 
 		PatPatClientManager.patCooldown = 4;
 		Minecraft.getInstance().options.keyUse.setDown(false);
 		Minecraft.getInstance().options.keyUse.clickCount = 0;
+	}
+
+	// Must be sent before the player's movement packet, like vanilla swings.
+	// Anti-cheats kick players for a swing sent between the movement packet and the end of the tick.
+	private static void sendServerSwing(PatPatClientConfig config, LocalPlayer player) {
+		if (!config.getVisualConfig().isServerSwingHandEnabled() || player.isSpectator()) {
+			return;
+		}
+		//? if >=26.3 {
+		player.connection.send(ServerboundPunchPacket.INSTANCE);
+		//?} else {
+		/*player.connection.send(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
+		*///?}
 	}
 
 	public static boolean canPat() {
